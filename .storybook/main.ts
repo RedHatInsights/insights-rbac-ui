@@ -15,4 +15,15 @@ const config = createMainConfig({
 // only provides #chrome-app-render-root)
 config.previewBody = () => '<div id="chrome-app-render-root"></div><div id="storybook-modals"></div>';
 
+// @patternfly/quickstarts ships an ESM bundle containing untranspiled CJS
+// `require('dompurify')` calls (markdown sanitizer). Vite leaves them as-is,
+// which crashes Chromatic's story-extraction with "require is not defined".
+// transformMixedEsModules lets Rollup's commonjs plugin rewrite them.
+config.viteFinal = async (config) => {
+  config.build ??= {};
+  config.build.commonjsOptions ??= {};
+  config.build.commonjsOptions.transformMixedEsModules = true;
+  return config;
+};
+
 export default config;
