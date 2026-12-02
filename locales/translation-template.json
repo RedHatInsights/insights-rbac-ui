@@ -1891,6 +1891,10 @@
     "defaultMessage": "No roles match the filter criteria. Remove all filters or clear all to show results.",
     "description": "Empty state body when no roles match filters"
   },
+  "noFilteredServiceAccounts": {
+    "defaultMessage": "No service accounts match the filter criteria. Remove all filters or clear all to show results.",
+    "description": "Empty state body when no service accounts match filters"
+  },
   "noGroupAccounts": {
     "defaultMessage": "There are no service accounts in this group",
     "description": "No service accounts in a group message"
@@ -2731,6 +2735,10 @@
     "defaultMessage": "Token",
     "description": "Label identifying a service access token principal"
   },
+  "serviceAccessTokenType": {
+    "defaultMessage": "Service Access Token",
+    "description": "Service access token type label for filter options"
+  },
   "serviceAccount": {
     "defaultMessage": "Service account",
     "description": "Service accounts singular"
@@ -2794,6 +2802,10 @@
   "tryChangingFilters": {
     "defaultMessage": "Try changing your filter settings.",
     "description": "Message advising change of the filter settings"
+  },
+  "type": {
+    "defaultMessage": "Type",
+    "description": "Type filter label"
   },
   "typeToRefineResults": {
     "defaultMessage": "Showing {shown, number} of {total, number} — type to refine",

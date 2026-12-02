@@ -106,8 +106,10 @@ export const TypeFilterSwitchPreservesSelection: Story = {
     await selectFilterOption(user, canvas, 'Filter by type...', 'Service account');
     await waitFor(() => expect(canvas.queryByText(SAT_SERVICE_ACCOUNT.name)).not.toBeInTheDocument());
     await expect(canvas.findByText(FIRST_SA.name)).resolves.toBeVisible();
-    // Switch to "Service Access Token" — single-select replaces previous value
-    await selectFilterOption(user, canvas, 'Filter by type...', 'Service Access Token');
+    // Switch to "Service Access Token" — single-select replaces previous value.
+    // After selecting an option, the toggle's accessible name includes the badge
+    // text (e.g. "Filter by type... Service account"), so use a regex.
+    await selectFilterOption(user, canvas, /Filter by type/, 'Service Access Token');
     await waitFor(() => expect(canvas.queryByText(FIRST_SA.name)).not.toBeInTheDocument());
     await expect(canvas.findByText(SAT_SERVICE_ACCOUNT.name)).resolves.toBeVisible();
     // Clear all filters — both types visible again
