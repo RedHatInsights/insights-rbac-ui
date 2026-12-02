@@ -1,7 +1,7 @@
 import { useServiceAccessTokens, useServiceAccountTypeFilter } from '../../../../../../capabilities/useServiceAccountsFlag';
 import { ServiceAccountName } from '../../../../../../shared/components/service-account-name/ServiceAccountName';
 import { getServiceAccountIdentifier } from '../../../../../../shared/utilities/serviceAccount';
-import React, { Fragment, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { Fragment, useEffect, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import DateFormat from '@redhat-cloud-services/frontend-components/DateFormat';
 
@@ -47,11 +47,14 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
 
   // Filter configuration — Type filter gated behind its own flag so it
   // can land disabled until the SSO filtering contract is verified.
+  // Uses singleSelect so only one type can be active at a time (renders
+  // a PF6 Select instead of checkboxes).
   const filterConfig: FilterConfig[] = useMemo(() => {
     if (!typeFilterEnabled) return [];
     return [
       {
         type: 'select' as const,
+        singleSelect: true,
         id: 'type',
         label: intl.formatMessage(messages.type),
         options: [
@@ -77,33 +80,10 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
   const perPage = tableState.apiParams.limit;
 
   // Extract type filter value; ignore stale values when flag is off.
-  // TableView normalizes select filters to checkbox filters, so the value
-  // arrives as an array (e.g. ["service_account"]). Extract the first element.
+  // With singleSelect the value is a plain string (not an array).
   const typeFilterRaw = typeFilterEnabled ? tableState.apiParams.filters.type : undefined;
-  const typeFilter: ServiceAccountType | undefined = Array.isArray(typeFilterRaw)
-    ? (typeFilterRaw[typeFilterRaw.length - 1] as ServiceAccountType | undefined)
-    : (typeFilterRaw as ServiceAccountType | undefined);
-
-  // Enforce single-choice: when the user checks a second option in the
-  // checkbox-style dropdown, collapse the selection to only the most
-  // recently added value so the filter behaves like a radio group.
-  const prevTypeRef = useRef(typeFilter);
-  const onFiltersChange = useCallback(
-    (filters: Record<string, string | string[]>) => {
-      const raw = filters.type;
-      if (Array.isArray(raw) && raw.length > 1) {
-        // Keep only the value that was not previously selected.
-        const newest = raw.find((v) => v !== prevTypeRef.current) ?? raw[raw.length - 1];
-        tableState.onFiltersChange({ ...filters, type: [newest] });
-      } else {
-        tableState.onFiltersChange(filters);
-      }
-    },
-    [tableState],
-  );
-  useEffect(() => {
-    prevTypeRef.current = typeFilter;
-  }, [typeFilter]);
+  const typeFilter: ServiceAccountType | undefined = (typeof typeFilterRaw === 'string' ? typeFilterRaw : undefined) as
+    ServiceAccountType | undefined;
 
   // Fetch service accounts via React Query
   const { data: serviceAccountsData, isLoading, error } = useServiceAccountsQuery({ page, perPage, type: typeFilter });
@@ -169,7 +149,6 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
         ariaLabel="Service accounts list table"
         ouiaId={ouiaId}
         {...tableState}
-        onFiltersChange={onFiltersChange}
       />
     </div>
   );
