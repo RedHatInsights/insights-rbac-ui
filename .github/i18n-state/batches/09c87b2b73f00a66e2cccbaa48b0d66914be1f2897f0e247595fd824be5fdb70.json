@@ -243,7 +243,7 @@
       ],
       "validationErrors": [],
       "validationWarnings": [],
-      "pullRequestBodyDigest": "c14383a9a22783876b665a227fecb4682a7533f3e3c20deb5683bd972ecd3827",
+      "pullRequestBodyDigest": "123a30d53bbb728dd5501e3cec3bdb6b27f91c00ef0c5590524d749a9ff5fb24",
       "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2508",
       "pullRequestBranch": "i18n/phrase-09c87b2b73f00a66-fr",
       "pullRequestBatchKey": "09c87b2b73f00a66e2cccbaa48b0d66914be1f2897f0e247595fd824be5fdb70",
