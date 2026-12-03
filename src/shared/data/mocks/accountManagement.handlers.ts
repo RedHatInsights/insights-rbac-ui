@@ -11,6 +11,17 @@ export interface AccountManagementHandlerOptions {
   onToggleOrgAdmin?: (...args: unknown[]) => void;
   onGetUserDetail?: (userId: string) => void;
   onToggleSupportCases?: (userId: string, grant: boolean) => void;
+  /** Called with (userId, email) when an update-user-details POST carries an `email` field. */
+  onUpdateEmail?: (userId: string, email: string) => void;
+  /**
+   * Called with the RAW parsed update-user-details POST body, before it is dispatched to the
+   * email / permissions branch. `onUpdateEmail` and `onToggleSupportCases` both collapse the
+   * request to a summary, so neither can express the wire contract the account API enforces:
+   * the body must carry exactly one key (`permissions` or `email`) — including `id`/`username`/
+   * `roles` makes the server reject it with 400 "Failed to read request"
+   * (see `useToggleManageSupportCasesMutation` / `useUpdateUserEmailMutation`).
+   */
+  onUpdateUserDetails?: (userId: string, body: unknown) => void;
   /** Called once per POST /users/search with the requested ids — lets stories assert the page bulk-fetches in a single request. */
   onSearchUsers?: (ids: string[]) => void;
   /** When provided, org admin POST/DELETE updates `is_org_admin` so the next principals refetch reflects the toggle */
@@ -19,6 +30,13 @@ export interface AccountManagementHandlerOptions {
   userPermissions?: ResettableMap<string, string[]> | Map<string, string[]>;
   /** Ids for which /users/search omits the `permissions` key (the API's omitted shape) — exercises the seeding guard. */
   omitSearchPermissionsForIds?: ReadonlyArray<string>;
+  /**
+   * When set, POST /users/search answers from this map instead of `userPermissions`, so a
+   * refetch returns the PRE-write state regardless of writes already applied. Models the
+   * account API's read-after-write inconsistency, which the cache-seeding guard in
+   * `useAccountUsersPermissionsQuery` exists to absorb.
+   */
+  searchPermissionsOverride?: ReadonlyMap<string, string[]> | Map<string, string[]>;
 }
 
 async function applyOrgAdminUpdate(
@@ -37,10 +55,14 @@ async function applyOrgAdminUpdate(
   });
 }
 
-/** Build the GET account-user-detail response (user info + portal permissions). */
+/**
+ * Build the GET account-user-detail response (user info + portal permissions).
+ *
+ * `onGetUserDetail` is deliberately NOT called here — callers record it before awaiting the
+ * network delay, so a story asserting "zero per-row GETs" cannot pass while GETs are still in
+ * flight.
+ */
 function buildUserDetailResponse(options: AccountManagementHandlerOptions, userId: string) {
-  options.onGetUserDetail?.(userId);
-
   const user = options.users?.all().find((u) => String(u.external_source_id) === userId);
   const permissions = options.userPermissions?.get(userId) ?? [];
 
@@ -52,9 +74,10 @@ function buildUserDetailResponse(options: AccountManagementHandlerOptions, userI
   });
 }
 
-/** Shape of the account/v1 update-user request body (the full user object with permissions array). */
+/** Shape of the account/v1 update-user request body (minimal single-field writes). */
 interface UpdateUserBody {
   permissions?: string[];
+  email?: string;
 }
 
 interface SearchUsersBody {
@@ -69,6 +92,7 @@ async function buildUsersSearchResponse(options: AccountManagementHandlerOptions
   options.onSearchUsers?.(ids);
 
   const omitPermissions = new Set((options.omitSearchPermissionsForIds ?? []).map(String));
+  const permissionsSource = options.searchPermissionsOverride ?? options.userPermissions;
   const result = ids.map((id) => {
     const user = options.users?.all().find((u) => String(u.external_source_id) === id);
     const entry: { user: { id: string; username: string; roles: string[] }; permissions?: string[] } = {
@@ -79,7 +103,7 @@ async function buildUsersSearchResponse(options: AccountManagementHandlerOptions
       },
     };
     if (!omitPermissions.has(id)) {
-      entry.permissions = options.userPermissions?.get(id) ?? [];
+      entry.permissions = permissionsSource?.get(id) ?? [];
     }
     return entry;
   });
@@ -88,12 +112,37 @@ async function buildUsersSearchResponse(options: AccountManagementHandlerOptions
 }
 
 /**
- * Apply a POST toggle of the portal_manage_cases permission on the account/v1 endpoint.
- * The write sends the updated `permissions` array; grant/revoke is derived from whether
- * the array contains portal_manage_cases.
+ * Dispatch an update-user-details POST. The endpoint is shared across single-field writes:
+ * an `email` field is an email correction; a `permissions` array is the support-cases toggle.
  */
-async function applySupportCasesToggle(options: AccountManagementHandlerOptions, userId: string, request: Request) {
-  const body = (await request.json()) as UpdateUserBody;
+async function applyUserDetailUpdate(options: AccountManagementHandlerOptions, userId: string, request: Request) {
+  const body = (await request.json().catch(() => ({}))) as UpdateUserBody;
+
+  // Raw body first: the branches below only see their own field, so this is the one place a
+  // story can assert what actually went over the wire.
+  options.onUpdateUserDetails?.(userId, body);
+
+  if (typeof body.email === 'string') {
+    options.onUpdateEmail?.(userId, body.email);
+    const user = options.users?.all().find((u) => String(u.external_source_id) === userId);
+    if (options.users && user) {
+      await options.users.update((q) => q.where({ username: user.username }), {
+        data(u) {
+          (u as unknown as { email?: string }).email = body.email;
+        },
+      });
+    }
+    return HttpResponse.json({ body: { id: userId, email: body.email } });
+  }
+
+  return applySupportCasesToggle(options, userId, body);
+}
+
+/**
+ * Apply a POST toggle of the portal_manage_cases permission. Grant/revoke is derived from
+ * whether the updated `permissions` array contains portal_manage_cases.
+ */
+async function applySupportCasesToggle(options: AccountManagementHandlerOptions, userId: string, body: UpdateUserBody) {
   const grant = (body.permissions ?? []).includes('portal_manage_cases');
 
   options.onToggleSupportCases?.(userId, grant);
@@ -187,16 +236,18 @@ export function createAccountManagementHandlers(options: AccountManagementHandle
         return HttpResponse.json({ success: true });
       }),
 
-      // GET account user detail — returns user info + portal permissions
+      // GET account user detail — returns user info + portal permissions.
+      // Recorded before the delay so request counters are honest about in-flight requests.
       http.get(`${baseUrl}/account/v1/accounts/:accountId/users/:userId`, async ({ params }) => {
+        options.onGetUserDetail?.(String(params.userId));
         await delay(networkDelay);
         return buildUserDetailResponse(options, String(params.userId));
       }),
 
-      // POST toggle portal_manage_cases — updated permissions array on the same user resource
+      // POST update-user-details — email correction or portal_manage_cases toggle on the same resource
       http.post(`${baseUrl}/account/v1/accounts/:accountId/users/:userId`, async ({ params, request }) => {
         await delay(networkDelay);
-        return applySupportCasesToggle(options, String(params.userId), request);
+        return applyUserDetailUpdate(options, String(params.userId), request);
       }),
     ]),
 
@@ -218,19 +269,21 @@ export function createAccountManagementHandlers(options: AccountManagementHandle
       return HttpResponse.json({ success: true });
     }),
 
-    // Fallback: GET account user detail (regex — catches any origin)
+    // Fallback: GET account user detail (regex — catches any origin).
+    // Recorded before the delay so request counters are honest about in-flight requests.
     http.get(/account\/v1\/accounts\/[^/]+\/users\/[^/]+$/, async ({ request }) => {
-      await delay(networkDelay);
       const userId = new URL(request.url).pathname.split('/').pop() ?? '';
+      options.onGetUserDetail?.(userId);
+      await delay(networkDelay);
       return buildUserDetailResponse(options, userId);
     }),
 
-    // Fallback: POST toggle portal_manage_cases (regex — catches any origin)
+    // Fallback: POST update-user-details (regex — catches any origin)
     // Uses [^/]+$ to avoid matching .../status or .../roles sub-paths
     http.post(/account\/v1\/accounts\/[^/]+\/users\/[^/]+$/, async ({ request }) => {
       await delay(networkDelay);
       const userId = new URL(request.url).pathname.split('/').pop() ?? '';
-      return applySupportCasesToggle(options, userId, request);
+      return applyUserDetailUpdate(options, userId, request);
     }),
   ];
 }
@@ -274,6 +327,24 @@ export function supportCasesTogglePostErrorHandlers(status: number = 500) {
   const body = { error: 'Error' };
   // Negative lookahead excludes `/users/search` so only the toggle POST fails, not the bulk fetch.
   return [http.post(/account\/v1\/accounts\/[^/]+\/users\/(?!search$)[^/]+$/, () => HttpResponse.json(body, { status }))];
+}
+
+/**
+ * Only the support-cases toggle POST hangs (never resolves); GET and the bulk search are left
+ * to succeeding handlers, so the toggle still loads its initial state. List this BEFORE the
+ * success handlers. Holding the response open keeps the mutation `isPending` for the whole
+ * play function, which is what makes a double-click assertion deterministic.
+ */
+export function supportCasesTogglePostPendingHandlers(options: { onPost?: (userId: string, body: unknown) => void } = {}) {
+  // Negative lookahead excludes `/users/search` so only the toggle POST hangs, not the bulk fetch.
+  return [
+    http.post(/account\/v1\/accounts\/[^/]+\/users\/(?!search$)[^/]+$/, async ({ request }) => {
+      const userId = new URL(request.url).pathname.split('/').pop() ?? '';
+      options.onPost?.(userId, await request.json().catch(() => ({})));
+      await delay('infinite');
+      return new HttpResponse(null);
+    }),
+  ];
 }
 
 /** All account management endpoints delay forever (loading state) */
