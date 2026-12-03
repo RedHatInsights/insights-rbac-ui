@@ -3660,12 +3660,12 @@ export default defineMessages({
     id: 'conversionWizardProductAvailabilityAlertDescription',
     description: 'Description for product availability warning alert',
     defaultMessage:
-      "Not every Red Hat product is available in this new experience yet. If your organization uses OpenShift Cluster Manager, Ansible Automation Platform, or Cost Management we recommend postponing conversion. Check back soon; we'll update this notice as each product completes integration.",
+      "Not every Red Hat product is available in this new experience yet. If your organization uses Cost Management, we recommend postponing conversion. OpenShift Cluster Manager is supported, but OpenShift clusters and roles are restricted to the Default workspace. Check back soon; we'll update this notice as each product completes integration.",
   },
   conversionWizardApiIntegrationAlertTitle: {
     id: 'conversionWizardApiIntegrationAlertTitle',
     description: 'Title for API integration info alert',
-    defaultMessage: 'Custom API Integrations Will Need to be Updated',
+    defaultMessage: 'Custom API integrations will need to be updated',
   },
   conversionWizardApiIntegrationAlertDescription: {
     id: 'conversionWizardApiIntegrationAlertDescription',
@@ -3723,7 +3723,7 @@ export default defineMessages({
   conversionWizardDefaultWorkspaceDesc: {
     id: 'conversionWizardDefaultWorkspaceDesc',
     description: 'Default workspace description',
-    defaultMessage: 'Created under Root, existing workspaces move here as sub workspaces',
+    defaultMessage: 'Created under Root, existing workspaces move here as subworkspaces',
   },
   conversionWizardExistingWorkspaces: {
     id: 'conversionWizardExistingWorkspaces',
@@ -3768,7 +3768,7 @@ export default defineMessages({
   conversionWizardDefaultAccessDesc: {
     id: 'conversionWizardDefaultAccessDesc',
     description: 'Default Access description',
-    defaultMessage: 'Scoped to default workspace and sub workspaces only',
+    defaultMessage: 'Scoped to default workspace and subworkspaces only',
   },
   conversionWizardCustomGroups: {
     id: 'conversionWizardCustomGroups',
@@ -3784,7 +3784,7 @@ export default defineMessages({
     id: 'conversionWizardIsolatedEnvironments',
     description: 'Creating isolated environments paragraph',
     defaultMessage:
-      'To create isolated environments, remove unnecessary permissions in the default workspace and create peer workspaces directly under the default workspace so they will not inherit additional permissions from the default workspace. In this example, the Project Alpha workspace is created to allow for fewer permissions for that workspace:',
+      'To create isolated environments, keep role bindings at the Default workspace to a minimum and build subworkspaces below it with their own role bindings. In this example, the Project Alpha workspace is created as a subworkspace under Default with only the custom role bindings needed for that environment.',
   },
   conversionWizardRoleBindingsTitle: {
     id: 'conversionWizardRoleBindingsTitle',
@@ -3795,12 +3795,12 @@ export default defineMessages({
     id: 'conversionWizardRoleBindingsIntro',
     description: 'Role bindings introduction paragraph',
     defaultMessage:
-      'Role bindings are the mechanism that link subjects (users, groups, service accounts) and roles to a workspace. While workspace access management is the "what", role bindings are the "how".',
+      'A role binding gives a user group a role in a specific workspace. The group is who gets access, the role is what they can do, and the workspace is where it applies. User groups can contain users and service accounts.',
   },
   conversionWizardRoleBindingConnectsTitle: {
     id: 'conversionWizardRoleBindingConnectsTitle',
     description: 'A role binding connects title',
-    defaultMessage: 'A role binding connects:',
+    defaultMessage: 'A role binding connects',
   },
   conversionWizardRoleBindingWho: {
     id: 'conversionWizardRoleBindingWho',
@@ -3810,7 +3810,7 @@ export default defineMessages({
   conversionWizardRoleBindingWhoDesc: {
     id: 'conversionWizardRoleBindingWhoDesc',
     description: 'Role binding Who description',
-    defaultMessage: 'User group',
+    defaultMessage: 'User group (users and service accounts)',
   },
   conversionWizardRoleBindingWhat: {
     id: 'conversionWizardRoleBindingWhat',
@@ -3836,7 +3836,7 @@ export default defineMessages({
     id: 'conversionWizardRoleBindingExample',
     description: 'Role binding example paragraph',
     defaultMessage:
-      'The following example demonstrates how role bindings provide administrative access to Ethan from the engineering team for RHEL systems in the Project Alpha workspace:',
+      'The following example shows how a role binding gives Ethan, a member of the Developers group, administrative access to RHEL systems in the Project Alpha workspace:',
   },
   conversionWizardRoleBindingsLinkText: {
     id: 'conversionWizardRoleBindingsLinkText',
@@ -4024,7 +4024,7 @@ export default defineMessages({
   conversionWizardConfirmAction1: {
     id: 'conversionWizardConfirmAction1',
     description: 'Confirm conversion action item 1',
-    defaultMessage: 'Create a workspace hierarchy (root, default, and ungrouped assets workspaces)',
+    defaultMessage: 'Create a workspace hierarchy (root, default, and ungrouped hosts workspaces)',
   },
   conversionWizardConfirmAction2: {
     id: 'conversionWizardConfirmAction2',
