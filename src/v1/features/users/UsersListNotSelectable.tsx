@@ -151,13 +151,13 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
   // Column configuration
   const columnConfig: ColumnConfigMap<AllColumns> = useMemo(
     () => ({
-      org_admin: { label: intl.formatMessage(messages.orgAdministrator) },
-      manage_support_cases: { label: intl.formatMessage(messages.manageSupportCases) },
-      username: { label: intl.formatMessage(messages.username), sortable: true },
-      email: { label: intl.formatMessage(messages.email) },
-      first_name: { label: intl.formatMessage(messages.firstName) },
-      last_name: { label: intl.formatMessage(messages.lastName) },
-      status: { label: intl.formatMessage(messages.status) },
+      org_admin: { label: intl.formatMessage(messages.orgAdministrator), headerModifier: 'wrap' },
+      manage_support_cases: { label: intl.formatMessage(messages.manageSupportCases), headerModifier: 'wrap' },
+      username: { label: intl.formatMessage(messages.username), sortable: true, headerModifier: 'wrap' },
+      email: { label: intl.formatMessage(messages.email), headerModifier: 'wrap' },
+      first_name: { label: intl.formatMessage(messages.firstName), headerModifier: 'wrap' },
+      last_name: { label: intl.formatMessage(messages.lastName), headerModifier: 'wrap' },
+      status: { label: intl.formatMessage(messages.status), headerModifier: 'wrap' },
     }),
     [intl],
   );
