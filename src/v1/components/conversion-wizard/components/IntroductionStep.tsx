@@ -155,11 +155,14 @@ export const IntroductionStep: React.FC = () => {
         {intl.formatMessage(messages.conversionWizardRoleBindingsIntro)}
       </Content>
 
-      <Title headingLevel="h3" size="md" className="pf-v6-u-mt-md">
+      {/* Matches the hierarchy subheading above — same level, size and spacing. */}
+      <Title headingLevel="h3" size="lg" className="pf-v6-u-mt-lg">
         {intl.formatMessage(messages.conversionWizardRoleBindingConnectsTitle)}
       </Title>
 
-      <DescriptionList isHorizontal className="pf-v6-u-mt-sm">
+      {/* isCompact + autoFitMinModifier match the hierarchy list; without them the rows
+          sit much further apart and the term column is a different width. */}
+      <DescriptionList isHorizontal isCompact autoFitMinModifier={{ default: '200px' }} className="pf-v6-u-mt-md">
         <DescriptionListGroup>
           <DescriptionListTerm>{intl.formatMessage(messages.conversionWizardRoleBindingWho)}</DescriptionListTerm>
           <DescriptionListDescription>{intl.formatMessage(messages.conversionWizardRoleBindingWhoDesc)}</DescriptionListDescription>
