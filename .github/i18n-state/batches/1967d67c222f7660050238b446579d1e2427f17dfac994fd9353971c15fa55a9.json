@@ -335,7 +335,7 @@
         "ICU argument mismatches: \"deleteCustomRoleModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"deleteUserGroupModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"deleteWorkspaceModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"removeServiceAccountsText\": source [count, group, name], target [count, group] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content)"
       ],
       "validationWarnings": [],
-      "pullRequestBodyDigest": "1052dbd127b99795308c267e926ba90e72ebbdb4bdc52cf54384266f77ec846a",
+      "pullRequestBodyDigest": "7a931f77cf15cd8d8e5db6e79e8bfd639a6bedae3fd6f88e554f48f0c8a47410",
       "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2493",
       "pullRequestBranch": "i18n/phrase-1967d67c222f7660-zh-CN",
       "pullRequestBatchKey": "1967d67c222f7660050238b446579d1e2427f17dfac994fd9353971c15fa55a9",
