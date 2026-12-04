@@ -9,7 +9,7 @@ export interface ServiceAccount {
   name: string;
   description?: string;
   createdBy?: string;
-  createdAt?: string;
+  createdAt?: number;
   type?: string;
 }
 
@@ -37,5 +37,9 @@ export async function fetchServiceAccounts({ axios, page = 1, perPage = 20, toke
       Authorization: `Bearer ${token}`,
     },
   });
-  return response.data;
+  // SSO API returns createdAt in Unix seconds — normalize to milliseconds
+  return (response.data as ServiceAccount[]).map((sa) => ({
+    ...sa,
+    createdAt: sa.createdAt != null ? sa.createdAt * 1000 : undefined,
+  }));
 }
