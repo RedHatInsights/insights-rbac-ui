@@ -2736,7 +2736,7 @@
     "description": "Label identifying a service access token principal"
   },
   "serviceAccessTokenType": {
-    "defaultMessage": "Service Access Token",
+    "defaultMessage": "Service access token",
     "description": "Service access token type label for filter options"
   },
   "serviceAccount": {

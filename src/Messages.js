@@ -884,7 +884,7 @@ export default defineMessages({
   serviceAccessTokenType: {
     id: 'serviceAccessTokenType',
     description: 'Service access token type label for filter options',
-    defaultMessage: 'Service Access Token',
+    defaultMessage: 'Service access token',
   },
   owner: {
     id: 'owner',

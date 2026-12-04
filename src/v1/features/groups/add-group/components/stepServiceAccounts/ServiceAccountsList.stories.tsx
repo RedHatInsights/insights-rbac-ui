@@ -61,8 +61,8 @@ export const TypeFilterServiceAccessToken: Story = {
     const user = userEvent.setup();
     const canvas = within(canvasElement);
     await expect(canvas.findByText(FIRST_SA.name)).resolves.toBeVisible();
-    // Open Type single-select filter and select "Service Access Token"
-    await selectFilterOption(user, canvas, 'Filter by type...', 'Service Access Token');
+    // Open Type single-select filter and select "Service access token"
+    await selectFilterOption(user, canvas, 'Filter by type...', 'Service access token');
     // Only SAT visible
     await waitFor(() => expect(canvas.queryByText(FIRST_SA.name)).not.toBeInTheDocument());
     await expect(canvas.findByText(SAT_SERVICE_ACCOUNT.name)).resolves.toBeVisible();
@@ -78,7 +78,7 @@ export const TypeFilterClearPreservesSelection: Story = {
     await selectTableRow(user, canvas, FIRST_SA.name);
     await waitFor(() => expect(args.onSelect).toHaveBeenCalledWith([expect.objectContaining({ clientId: FIRST_SA.clientId })]));
     // Apply type filter to hide the selected SA
-    await selectFilterOption(user, canvas, 'Filter by type...', 'Service Access Token');
+    await selectFilterOption(user, canvas, 'Filter by type...', 'Service access token');
     await waitFor(() => expect(canvas.queryByText(FIRST_SA.name)).not.toBeInTheDocument());
     // Clear all filters (DataViewToolbar renders "Clear filters")
     const clearAll = await canvas.findByText('Clear filters');
@@ -106,10 +106,10 @@ export const TypeFilterSwitchPreservesSelection: Story = {
     await selectFilterOption(user, canvas, 'Filter by type...', 'Service account');
     await waitFor(() => expect(canvas.queryByText(SAT_SERVICE_ACCOUNT.name)).not.toBeInTheDocument());
     await expect(canvas.findByText(FIRST_SA.name)).resolves.toBeVisible();
-    // Switch to "Service Access Token" — single-select replaces previous value.
+    // Switch to "Service access token" — single-select replaces previous value.
     // After selecting an option, the toggle's accessible name includes the badge
     // text (e.g. "Filter by type... Service account"), so use a regex.
-    await selectFilterOption(user, canvas, /Filter by type/, 'Service Access Token');
+    await selectFilterOption(user, canvas, /Filter by type/, 'Service access token');
     await waitFor(() => expect(canvas.queryByText(FIRST_SA.name)).not.toBeInTheDocument());
     await expect(canvas.findByText(SAT_SERVICE_ACCOUNT.name)).resolves.toBeVisible();
     // Clear all filters — both types visible again
@@ -148,7 +148,7 @@ export const TypeFilterEmptyResults: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.findByText(FIRST_SA.name)).resolves.toBeVisible();
     // Filter by SAT when none exist
-    await selectFilterOption(user, canvas, 'Filter by type...', 'Service Access Token');
+    await selectFilterOption(user, canvas, 'Filter by type...', 'Service access token');
     await expect(canvas.findByText(/no service accounts found/i)).resolves.toBeVisible();
   },
 };
