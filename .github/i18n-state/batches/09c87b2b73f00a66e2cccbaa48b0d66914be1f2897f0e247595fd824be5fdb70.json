@@ -273,7 +273,9 @@
       "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2511",
       "pullRequestBranch": "i18n/phrase-09c87b2b73f00a66-ko",
       "pullRequestBatchKey": "09c87b2b73f00a66e2cccbaa48b0d66914be1f2897f0e247595fd824be5fdb70",
-      "toolingCommitSha": "7944643ffcd91f4d7521c80cdcb1e8a7126cc3a8"
+      "toolingCommitSha": "7944643ffcd91f4d7521c80cdcb1e8a7126cc3a8",
+      "pullRequestFinalized": true,
+      "pullRequestMerged": true
     },
     "zh_cn": {
       "phase": "pr-created",
