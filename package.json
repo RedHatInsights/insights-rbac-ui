@@ -24,7 +24,7 @@
     "@patternfly/react-tokens": "^6.6.1",
     "@project-kessel/react-kessel-access-check": "^0.5.7",
     "@redhat-cloud-services/access-requests-frontend": "^1.2.11",
-    "@redhat-cloud-services/frontend-components": "^7.12.0",
+    "@redhat-cloud-services/frontend-components": "^7.13.0",
     "@redhat-cloud-services/frontend-components-notifications": "^6.11.15",
     "@redhat-cloud-services/frontend-components-utilities": "^7.5.11",
     "@redhat-cloud-services/host-inventory-client": "^4.1.7",
