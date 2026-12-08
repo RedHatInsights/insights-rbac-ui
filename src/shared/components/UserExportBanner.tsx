@@ -22,12 +22,7 @@ export const UserExportBanner = ({ isOrgAdmin }: UserExportBannerProps) => {
   }
 
   return (
-    <Alert
-      variant="info"
-      isInline
-      title={intl.formatMessage(messages.userExportBannerTitle)}
-      data-testid="user-export-banner"
-    >
+    <Alert variant="info" isInline title={intl.formatMessage(messages.userExportBannerTitle)} data-testid="user-export-banner">
       {intl.formatMessage(messages.userExportBannerBody, {
         link: (
           <a href="https://www.redhat.com/wapps/ugc/protected/usermgt/userList.html" target="_blank" rel="noopener noreferrer">
