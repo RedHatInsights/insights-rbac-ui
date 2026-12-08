@@ -332,6 +332,7 @@ export const SAT_SERVICE_ACCOUNT: MockServiceAccount = {
   timeCreated: '2026-10-01T10:00:00Z',
   description: 'Service access token for release automation',
   type: 'service_access_token',
+  expiresAt: 1798761600,
 };
 
 export const SAT_GROUP_SERVICE_ACCOUNT: ServiceAccount = {

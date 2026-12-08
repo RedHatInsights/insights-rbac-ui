@@ -23,6 +23,7 @@ export function createServiceAccountsHandlers(
       description: account.description,
       createdBy: account.owner,
       createdAt: Math.floor(new Date(account.timeCreated).getTime() / 1000),
+      ...(account.expiresAt != null ? { expiresAt: account.expiresAt } : {}),
       ...(account.type ? { type: account.type } : {}),
     }));
 

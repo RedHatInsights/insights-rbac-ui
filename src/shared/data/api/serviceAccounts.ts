@@ -10,6 +10,7 @@ export interface ServiceAccount {
   description?: string;
   createdBy?: string;
   createdAt?: number;
+  expiresAt?: number;
   type?: string;
 }
 
@@ -41,5 +42,6 @@ export async function fetchServiceAccounts({ axios, page = 1, perPage = 20, toke
   return (response.data as ServiceAccount[]).map((sa) => ({
     ...sa,
     createdAt: sa.createdAt != null ? sa.createdAt * 1000 : undefined,
+    expiresAt: sa.expiresAt != null ? sa.expiresAt * 1000 : undefined,
   }));
 }
