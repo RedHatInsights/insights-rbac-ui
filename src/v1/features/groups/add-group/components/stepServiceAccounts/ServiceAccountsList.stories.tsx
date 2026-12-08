@@ -32,6 +32,10 @@ export const MixedServiceAccessTokens: Story = {
     await expect(canvas.findByText('Token')).resolves.toBeVisible();
     await expect(canvas.findByText(DEFAULT_SERVICE_ACCOUNTS[0].clientId)).resolves.toBeVisible();
     await expect(canvas.findByText(`|service-account-${SAT_SERVICE_ACCOUNT.clientId}`)).resolves.toBeVisible();
+    // Assert corrected dates — regression guard against 1970 (RHCLOUD-54017)
+    const pipelineRow = (await canvas.findByText(DEFAULT_SERVICE_ACCOUNTS[0].name)).closest('tr') as HTMLElement;
+    expect(pipelineRow).toHaveTextContent(/2023/);
+    expect(pipelineRow).not.toHaveTextContent(/1970/);
     await selectTableRow(userEvent.setup(), canvas, SAT_SERVICE_ACCOUNT.name);
     await waitFor(() => expect(args.onSelect).toHaveBeenCalledWith([expect.objectContaining({ clientId: SAT_SERVICE_ACCOUNT.clientId })]));
   },

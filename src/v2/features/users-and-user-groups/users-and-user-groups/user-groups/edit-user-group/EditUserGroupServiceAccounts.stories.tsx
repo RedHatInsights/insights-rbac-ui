@@ -151,6 +151,12 @@ export const Default: Story = {
       await expect(canvas.findByText('Service account for web application')).resolves.toBeInTheDocument();
       await expect(canvas.findByText('Service account for API gateway operations')).resolves.toBeInTheDocument();
 
+      // Assert corrected dates — regression guard against 1970 (RHCLOUD-54017)
+      const webappRow = (await canvas.findByText('webapp-service')).closest('tr') as HTMLElement;
+      expect(webappRow).toHaveTextContent(/2024/);
+      const apiGatewayRow = (await canvas.findByText('api-gateway-service')).closest('tr') as HTMLElement;
+      expect(apiGatewayRow).toHaveTextContent(/2024/);
+
       // Check pagination is present (find first matching element)
       const paginations = await canvas.findAllByLabelText(/pagination/i);
       await expect(paginations.length).toBeGreaterThan(0);
