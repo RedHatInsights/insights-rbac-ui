@@ -69,7 +69,11 @@ const EditGroupServiceAccountsTable: React.FunctionComponent<EditGroupServiceAcc
       name: (sa) => <ServiceAccountName name={sa.name} serviceAccountType={sa.type} satEnabled={satEnabled} />,
       clientId: (sa) => getServiceAccountIdentifier(sa.clientId, sa.type, satEnabled),
       owner: (sa) => sa.createdBy || '-',
-      timeCreated: (sa) => (sa.createdAt ? new Date(sa.createdAt).toLocaleDateString() : '-'),
+      timeCreated: (sa) => {
+        if (sa.createdAt == null) return '-';
+        // createdAt is already in milliseconds (normalized in API layer)
+        return new Date(sa.createdAt).toLocaleDateString();
+      },
       description: (sa) => sa.description || '-',
     }),
     [satEnabled],
