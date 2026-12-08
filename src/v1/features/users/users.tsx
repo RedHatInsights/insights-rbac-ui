@@ -6,8 +6,10 @@ import { PageLayout } from '../../../shared/components/layout/PageLayout';
 import { useCommonAuthModel } from '../../../capabilities/useCommonAuthModel';
 import { useFedRAMPMode } from '../../../capabilities/useFedRAMPMode';
 import Section from '@redhat-cloud-services/frontend-components/Section';
+import { PageSection } from '@patternfly/react-core/dist/dynamic/components/Page';
 import UsersListNotSelectable from './UsersListNotSelectable';
 import { ActiveUsers } from '../../components/user-management/ActiveUsers';
+import { UserExportBanner } from '../../../shared/components/UserExportBanner';
 import messages from '../../../Messages';
 import paths from '../../utilities/pathnames';
 import { useLocation } from 'react-router-dom';
@@ -37,6 +39,11 @@ const Users: React.FC = () => {
 
   return (
     <PageLayout title={{ title: intl.formatMessage(messages.users), description }}>
+      {activeUserPermissions.orgAdmin && (
+        <PageSection hasBodyWrapper={false}>
+          <UserExportBanner isOrgAdmin={activeUserPermissions.orgAdmin} />
+        </PageSection>
+      )}
       <Section type="content" id="users">
         <UsersListNotSelectable {...usersListProps} />
       </Section>

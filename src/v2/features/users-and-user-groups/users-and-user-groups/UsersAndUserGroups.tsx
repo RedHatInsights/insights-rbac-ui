@@ -7,6 +7,8 @@ import { Tab } from '@patternfly/react-core/dist/dynamic/components/Tabs';
 import { Tabs } from '@patternfly/react-core/dist/dynamic/components/Tabs';
 import PageHeader from '@patternfly/react-component-groups/dist/dynamic/PageHeader';
 import useAppNavigate from '../../../../shared/hooks/useAppNavigate';
+import { useIdentity } from '../../../../shared/hooks/useIdentity';
+import { UserExportBanner } from '../../../../shared/components/UserExportBanner';
 import pathnames from '../../../utilities/pathnames';
 import Messages from '../../../../Messages';
 
@@ -14,6 +16,7 @@ const UsersAndUserGroups: React.FunctionComponent = () => {
   const intl = useIntl();
   const usersRef = React.createRef<HTMLElement>();
   const groupsRef = React.createRef<HTMLElement>();
+  const { orgAdmin } = useIdentity();
 
   const navigate = useAppNavigate();
   const location = useLocation();
@@ -37,6 +40,11 @@ const UsersAndUserGroups: React.FunctionComponent = () => {
         title={intl.formatMessage(Messages.usersAndUserGroups)}
         subtitle={intl.formatMessage(Messages.usersAndUserGroupsDescription)}
       />
+      {orgAdmin && (
+        <PageSection hasBodyWrapper={false}>
+          <UserExportBanner isOrgAdmin={orgAdmin} />
+        </PageSection>
+      )}
       <PageSection hasBodyWrapper type="tabs" isWidthLimited>
         <Tabs
           activeKey={activeTabIndex}
