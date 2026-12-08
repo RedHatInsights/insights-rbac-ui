@@ -24,7 +24,7 @@ const TOGGLE_ALL = 'all';
 const TOGGLE_SELECTED = 'selected';
 const EMPTY_SERVICE_ACCOUNT_TYPES: Record<string, string | undefined> = {};
 
-const columns = ['name', 'clientId', 'owner', 'timeCreated', 'description'] as const;
+const columns = ['name', 'clientId', 'owner', 'timeCreated', 'expiration', 'description'] as const;
 
 const EditGroupServiceAccountsTable: React.FunctionComponent<EditGroupServiceAccountsTableProps> = ({
   onChange,
@@ -59,6 +59,7 @@ const EditGroupServiceAccountsTable: React.FunctionComponent<EditGroupServiceAcc
       clientId: { label: intl.formatMessage(satEnabled ? Messages.clientIdOrUsername : Messages.clientId) },
       owner: { label: intl.formatMessage(Messages.owner) },
       timeCreated: { label: intl.formatMessage(Messages.timeCreated) },
+      expiration: { label: intl.formatMessage(Messages.expiration) },
       description: { label: intl.formatMessage(Messages.description) },
     }),
     [intl, satEnabled],
@@ -74,6 +75,7 @@ const EditGroupServiceAccountsTable: React.FunctionComponent<EditGroupServiceAcc
         // createdAt is already in milliseconds (normalized in API layer)
         return new Date(sa.createdAt).toLocaleDateString();
       },
+      expiration: (sa) => (sa.type === 'service_access_token' && sa.expiresAt != null ? new Date(sa.expiresAt).toLocaleDateString() : '-'),
       description: (sa) => sa.description || '-',
     }),
     [satEnabled],

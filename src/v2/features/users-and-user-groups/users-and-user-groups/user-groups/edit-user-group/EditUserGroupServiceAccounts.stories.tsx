@@ -164,6 +164,28 @@ export const Default: Story = {
   },
 };
 
+export const MixedServiceAccessTokens: Story = {
+  args: {
+    groupId: 'group-123',
+    initialServiceAccountIds: [],
+    onChange: fn(),
+  },
+  parameters: {
+    featureFlags: { 'platform.service-accounts.sat': true },
+    msw: {
+      handlers: [...serviceAccountsHandlers([DEFAULT_SERVICE_ACCOUNTS[0], SAT_SERVICE_ACCOUNT]), ...createGroupMembersHandlers({}, {})],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.findByRole('columnheader', { name: 'Expiration' })).resolves.toBeVisible();
+    const tokenRow = (await canvas.findByText(SAT_SERVICE_ACCOUNT.name)).closest('tr') as HTMLElement;
+    expect(tokenRow).toHaveTextContent(new Date(SAT_SERVICE_ACCOUNT.expiresAt! * 1000).toLocaleDateString());
+    const regularRow = (await canvas.findByText(DEFAULT_SERVICE_ACCOUNTS[0].name)).closest('tr') as HTMLElement;
+    expect(within(regularRow).getByRole('cell', { name: '-' })).toBeInTheDocument();
+  },
+};
+
 // Loading state
 export const Loading: Story = {
   args: {
