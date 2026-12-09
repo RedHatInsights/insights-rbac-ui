@@ -169,6 +169,45 @@ export default defineConfig({
     },
 
     // ═══════════════════════════════════════════════════════════════════════
+    // Account API write tier (Tier B — RHCLOUD-53297 F8, F9)
+    //
+    // Mutates `mutationTargetUser` from the seed fixture — an account that exists for
+    // no other purpose, is never logged in as, and holds no credentials anywhere.
+    // Both writes are plain, reversible field updates, so this runs alongside the rest
+    // of the suite rather than behind an extra gate (no E2E runs on a PR automatically;
+    // the whole suite already requires a human to comment /run-heavy-tests).
+    //
+    // It stays a SEPARATE PROJECT for two reasons that cannot be expressed elsewhere:
+    //
+    //   1. retries: 0. The root config retries twice in CI, and a retry re-runs a write
+    //      against state a dead attempt may have left half-restored. F8 derives its
+    //      baseline from what it reads, so a retry after a mid-flight death would treat
+    //      the MUTATED value as the baseline and restore to the wrong thing. Not
+    //      retrying is the only guard against that.
+    //   2. A longer timeout: the account API is read-after-write inconsistent, so each
+    //      case polls a full reload across ACCOUNT_API_CONSISTENCY, then again to revert.
+    //
+    // Tests are tagged [SupportCasesWrite], which no other project's grep matches, so
+    // they run here and nowhere else.
+    //
+    //   npm run e2e:support-cases:write
+    // ═══════════════════════════════════════════════════════════════════════
+    {
+      name: 'v1-support-cases-write',
+      testMatch: 'journeys/v1/support-cases-write/**/*.spec.ts',
+      grep: /\[SupportCasesWrite\]/,
+      dependencies: ['auth-v1-orgadmin', 'cache-warmup'],
+      // Retries would re-run a write against state the previous attempt may have left
+      // mid-restore. A failure here is to be read, not retried.
+      retries: 0,
+      timeout: 4 * E2E_TIMEOUTS.ACCOUNT_API_CONSISTENCY,
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: path.join(authDir, 'v1-orgadmin.json'),
+      },
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════
     // V2 Auth Setup Projects
     // ═══════════════════════════════════════════════════════════════════════
     {

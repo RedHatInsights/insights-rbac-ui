@@ -93,6 +93,19 @@ Quick reference for where to add tests. Search this file before creating new tes
 | OrgAdmin invites users         | `user-management.spec.ts` | `OrgAdmin Invitation`        | Mock API response        |
 | ReadOnlyUser gets unauthorized | `user-management.spec.ts` | `ReadOnlyUser`               | Navigate to URL directly |
 
+### Account API surfaces (Manage Support Cases, email editing)
+
+> 🛑 Both writes target a **real user in the shared stage org** and share the detail GET's
+> URL, differing only by method. Every read-only spec must call `blockAccountUserWrites(page)`,
+> locate a toggle by **one username's exact accessible name** (never a regex — the row also
+> carries the status and org-admin switches), never click a toggle, and cancel out of the
+> email modal explicitly. Performing the writes is a separate, explicitly-armed tier.
+
+| Scenario                                       | File                            | Describe Block | Setup Notes                                                      |
+| ---------------------------------------------- | ------------------------------- | -------------- | ---------------------------------------------------------------- |
+| OrgAdmin sees Manage Support Cases column (V1) | `support-cases-column.spec.ts`  | `OrgAdmin`     | `expectCommonAuthModelEnabled` first; failure = flag off, not bug |
+| OrgAdmin opens a prepopulated edit-email modal | `user-email-edit.spec.ts`       | `OrgAdmin`     | Read-only — cancels out, never saves                              |
+
 ## V2 User Groups
 
 ### List & Detail
@@ -166,6 +179,23 @@ Quick reference for where to add tests. Search this file before creating new tes
 | ReadOnlyUser gets unauthorized  | `user-list.spec.ts`   | `ReadOnlyUser` | Navigate to URL directly |
 | OrgAdmin invites users          | `user-invite.spec.ts` | `OrgAdmin`     | Mock API response        |
 | UserViewer cannot invite        | `user-invite.spec.ts` | `UserViewer`   | Check button disabled    |
+
+### Manage Support Cases column — real account API (V2)
+
+> 🛑 Same safety rails as the V1 section above: `blockAccountUserWrites(page)`, exact
+> accessible name per toggle, no clicks on a toggle.
+
+The API contract, call counts and pagination are asserted **once**, here. Both lists render
+the same `SupportCasesToggle` through the same `useSupportCasesPermissions` hook, so
+repeating them on the V1 list would buy a second stage round trip and no new information.
+
+| Scenario                                            | File                           | Describe Block | Setup Notes                                                      |
+| --------------------------------------------------- | ------------------------------ | -------------- | ---------------------------------------------------------------- |
+| OrgAdmin sees the column (+ Unleash flag-key guard) | `support-cases-column.spec.ts` | `OrgAdmin`     | `expectCommonAuthModelEnabled` first; failure = flag off, not bug |
+| Bulk search succeeds against the real account API   | `support-cases-column.spec.ts` | `OrgAdmin`     | URL/org_id, body shape, bearer token, CORS, status — the one      |
+|                                                     |                                |                | case no mocked test can replace                                   |
+| One bulk search per page load, zero per-row GETs    | `support-cases-column.spec.ts` | `OrgAdmin`     | Guards the N+1 that would hit the account API's rate limit        |
+| Column absent for a non-admin viewer                | `support-cases-column.spec.ts` | `UserViewer`   | Only persona that reads the list without being an org admin       |
 
 ## V1 Workspaces
 
@@ -255,6 +285,62 @@ RHCLOUD-51470) and the landing-page "Get started" behaviour (Chrome has not defi
 callback, and the wizard is not exposed as a federated module).
 
 Run with `npm run e2e:conversion`. No seeding required — these are read-only.
+
+---
+
+## Account API Write Tier (Tier B — mutates real stage data)
+
+> ⚠️ These tests change real values on a real stage account: the `portal_manage_cases`
+> permission and the email address. They are safe to run routinely **only** because the
+> account they target exists for nothing else.
+
+**Runs with the rest of the suite.** No E2E runs on a PR automatically — the only pipeline
+that runs any of it is `insights-rbac-ui-full-test-run.yaml`, gated on a human commenting
+`/run-heavy-tests` — so an extra env-var gate here was a second lock on a door only a person
+can open.
+
+It remains its own project, `v1-support-cases-write`, for two operational reasons that
+cannot be expressed per-test:
+
+1. **`retries: 0`.** The root config retries twice in CI. A retry re-runs a write against
+   state a dead attempt may have left half-restored, and F8 derives its baseline from what
+   it reads — so a retry after a mid-flight death takes the *mutated* value as baseline and
+   "restores" to the wrong thing. Not retrying is the only guard against that.
+2. **A longer timeout**, because each case polls an eventually-consistent API twice.
+
+Nothing here is a one-way door: both writes are plain reversible field updates, no org is
+consumed, and a crashed run self-heals (F9 strips its own tag before computing a baseline;
+F8 reads whatever state it finds).
+
+Rules for anything added here:
+
+- Read the original value **first**; restore it in a `finally`, never an `afterEach` a crash
+  can skip. Restore directly against the API using the URL and token captured from the
+  application's own write, so teardown does not depend on the page still working.
+- Target **`mutationTargetUser`** from the seed fixture (`getMutationTargetUsername()`) —
+  never the acting admin, never `seededUsers[0]`, never a persona login identity. There is
+  deliberately no fallback: if no target is configured the tier skips, because falling back
+  to `seededUsers[0]` would write to `iqe_rbac_v1_normal`, which is simultaneously the
+  ReadOnlyUser login, a seeded group member, and a read-only spec's subject.
+- Keep the target out of the Vault blob and out of every `.env` file. A user with no stored
+  password cannot later be adopted as a login persona — that absence is the safeguard.
+- Keep the describe block **serial**. `fullyParallel` is on outside CI, which parallelises
+  within a file, and these all act on one account.
+- Assert the **full** permissions array round-trips. Catching the read-modify-write
+  clobbering the user's other portal permissions is the reason the tier earns its risk.
+- **Poll** re-reads. The account API is read-after-write inconsistent, so one assertion
+  after reload is a coin flip.
+
+| Scenario                                                  | File                           | Describe Block | Setup Notes                                     |
+| --------------------------------------------------------- | ------------------------------ | -------------- | ----------------------------------------------- |
+| Grant → reload → persisted → revoke → original restored   | `support-cases-write.spec.ts`  | `OrgAdmin`     | Asserts the whole array, not just the one flag  |
+| Email edit round-trip, original address restored          | `support-cases-write.spec.ts`  | `OrgAdmin`     | Saves a `+rbac-e2e` tag on the original address |
+
+**Out of scope:** inviting a user with the support-cases box checked. Unlike the two above an
+invite is **not** reversible — it creates a real user in the stage org with no teardown.
+Blocked until RHCLOUD-51470 (on-demand stage user creation).
+
+Run with `npm run e2e:support-cases:write`.
 
 ---
 
