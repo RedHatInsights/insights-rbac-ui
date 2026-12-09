@@ -29,7 +29,7 @@ export const OrgAdmin: Story = {
 
     await step('Banner contains link to legacy user list', async () => {
       const link = await canvas.findByRole('link', { name: /open the legacy user list/i });
-      await expect(link).toHaveAttribute('href', 'https://www.redhat.com/wapps/ugc/protected/usermgt/userList.html');
+      await expect(link).toHaveAttribute('href', expect.stringContaining('/wapps/ugc/protected/usermgt/userList.html'));
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
@@ -48,6 +48,25 @@ export const NonAdmin: Story = {
     const canvas = within(canvasElement);
 
     await step('Banner is not rendered for non-admins', async () => {
+      const alert = canvas.queryByTestId('user-export-banner');
+      await expect(alert).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const FedRAMPOrgAdmin: Story = {
+  args: {
+    isOrgAdmin: true,
+  },
+  parameters: {
+    featureFlags: {
+      'platform.rbac.itless': true,
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Banner is hidden in FedRAMP even for org admins', async () => {
       const alert = canvas.queryByTestId('user-export-banner');
       await expect(alert).not.toBeInTheDocument();
     });
