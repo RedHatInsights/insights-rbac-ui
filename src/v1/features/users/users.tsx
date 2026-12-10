@@ -39,7 +39,7 @@ const Users: React.FC = () => {
 
   return (
     <PageLayout title={{ title: intl.formatMessage(messages.users), description }}>
-      {activeUserPermissions.orgAdmin && (
+      {activeUserPermissions.orgAdmin && !isITLess && (
         <PageSection hasBodyWrapper={false}>
           <UserExportBanner isOrgAdmin={activeUserPermissions.orgAdmin} />
         </PageSection>

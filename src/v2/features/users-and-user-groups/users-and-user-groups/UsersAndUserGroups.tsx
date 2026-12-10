@@ -8,6 +8,7 @@ import { Tabs } from '@patternfly/react-core/dist/dynamic/components/Tabs';
 import PageHeader from '@patternfly/react-component-groups/dist/dynamic/PageHeader';
 import useAppNavigate from '../../../../shared/hooks/useAppNavigate';
 import { useIdentity } from '../../../../shared/hooks/useIdentity';
+import { useFedRAMPMode } from '../../../../capabilities/useFedRAMPMode';
 import { UserExportBanner } from '../../../../shared/components/UserExportBanner';
 import pathnames from '../../../utilities/pathnames';
 import Messages from '../../../../Messages';
@@ -17,6 +18,7 @@ const UsersAndUserGroups: React.FunctionComponent = () => {
   const usersRef = React.createRef<HTMLElement>();
   const groupsRef = React.createRef<HTMLElement>();
   const { orgAdmin } = useIdentity();
+  const isITLess = useFedRAMPMode();
 
   const navigate = useAppNavigate();
   const location = useLocation();
@@ -40,7 +42,7 @@ const UsersAndUserGroups: React.FunctionComponent = () => {
         title={intl.formatMessage(Messages.usersAndUserGroups)}
         subtitle={intl.formatMessage(Messages.usersAndUserGroupsDescription)}
       />
-      {orgAdmin && (
+      {orgAdmin && !isITLess && (
         <PageSection hasBodyWrapper={false}>
           <UserExportBanner isOrgAdmin={orgAdmin} />
         </PageSection>
