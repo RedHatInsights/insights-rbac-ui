@@ -245,7 +245,8 @@
       "failureReason": "Final Phrase job ended with status CANCELLED"
     },
     "zh_cn": {
-      "phase": "pending"
+      "phase": "failed",
+      "failureReason": "Final Phrase job ended with status CANCELLED"
     }
   },
   "importAsyncRequestId": "1916244722"
