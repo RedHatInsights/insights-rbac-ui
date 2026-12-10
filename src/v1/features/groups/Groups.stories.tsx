@@ -1,4 +1,3 @@
-import { http, HttpResponse } from 'msw';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Groups } from './Groups';
@@ -390,6 +389,8 @@ export const MembersExpansion: Story = {
 };
 
 // Default groups behavior (admin and platform default)
+const onPremServiceAccountMember = { username: 'cost-mgmt-operator', email: '', type: 'service-account', is_active: true };
+
 export const OnPremMembersExpansion: Story = {
   tags: ['env:stage', 'perm:org-admin', 'onprem-members-expansion'],
   decorators: [
@@ -408,10 +409,9 @@ export const OnPremMembersExpansion: Story = {
     permissions: ['rbac:*:*'],
     msw: {
       handlers: [
-        http.get('/api/rbac/v1/groups/group-1/principals/', ({ request }) => {
-          const serviceAccount = { username: 'cost-mgmt-operator', type: 'service-account', is_active: true };
-          const data = new URL(request.url).searchParams.get('principal_type') === 'all' ? [...mockMembersData, serviceAccount] : mockMembersData;
-          return HttpResponse.json({ data, meta: { count: data.length } });
+        ...groupMembersHandlers({
+          ...membersByGroupId,
+          'group-1': [...mockMembersData, onPremServiceAccountMember] as unknown as Parameters<typeof groupMembersHandlers>[0][string],
         }),
         ...groupsHandlers(allGroupsWithDefaults),
       ],

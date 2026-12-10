@@ -2,6 +2,7 @@ import { HttpResponse, delay, http } from 'msw';
 import type { Group, MockCollection, MockServiceAccount, Principal, ServiceAccount } from './db';
 import type { GroupPrincipalIn } from '../api/groups';
 import { DEFAULT_GROUP_MEMBERS, DEFAULT_GROUP_SERVICE_ACCOUNTS } from './seed';
+import { principalTypeOf } from './users.handlers';
 
 const MOCK_DELAY = 200;
 
@@ -76,6 +77,10 @@ export function createGroupMembersHandlers(
       }
 
       let members = membersByGroupId.get(groupId) ?? [];
+      // Service-account principals appear among members only for `principal_type=all` (on-prem).
+      if (principalType !== 'all') {
+        members = members.filter((m) => principalTypeOf(m) === 'user');
+      }
       if (usernameFilter) {
         members = members.filter((m) => m.username.toLowerCase().includes(usernameFilter.toLowerCase()));
       }

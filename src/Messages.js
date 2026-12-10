@@ -4132,6 +4132,21 @@ export default defineMessages({
     description: 'Conversion failure detail shown when the request never reached the server',
     defaultMessage: 'A network error occurred. Please check your connection and try again.',
   },
+  onPremPrincipalType: {
+    id: 'onPremPrincipalType',
+    description: 'Column and filter label for the principal type (user or service account) on on-prem installations',
+    defaultMessage: 'Type',
+  },
+  onPremPrincipalGroups: {
+    id: 'onPremPrincipalGroups',
+    description: 'Title of the groups list filtered to one service account on on-prem installations',
+    defaultMessage: 'Groups for {username}',
+  },
+  onPremViewAllGroups: {
+    id: 'onPremViewAllGroups',
+    description: 'Link from the service-account groups list back to all groups on on-prem installations',
+    defaultMessage: 'View all groups',
+  },
   conversionWizardFailedDetailGeneric: {
     id: 'conversionWizardFailedDetailGeneric',
     description: 'Conversion failure detail shown for any other error response',

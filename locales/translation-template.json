@@ -1987,6 +1987,18 @@
     "defaultMessage": "Not subscribed",
     "description": "Not subscribed label"
   },
+  "onPremPrincipalGroups": {
+    "defaultMessage": "Groups for {username}",
+    "description": "Title of the groups list filtered to one service account on on-prem installations"
+  },
+  "onPremPrincipalType": {
+    "defaultMessage": "Type",
+    "description": "Column and filter label for the principal type (user or service account) on on-prem installations"
+  },
+  "onPremViewAllGroups": {
+    "defaultMessage": "View all groups",
+    "description": "Link from the service-account groups list back to all groups on on-prem installations"
+  },
   "onlyGranularPermissions": {
     "defaultMessage": "Custom roles only support granular permissions",
     "description": "Only granular permissions message"

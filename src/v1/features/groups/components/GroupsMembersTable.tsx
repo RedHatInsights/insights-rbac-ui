@@ -1,5 +1,5 @@
 import React from 'react';
-import { defineMessage, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
 import { Table, TableVariant, Tbody, Td, Th, Thead, Tr } from '@patternfly/react-table/dist/dynamic/components/Table';
 import SkeletonTableBody from '@patternfly/react-component-groups/dist/dynamic/SkeletonTableBody';
 import { Content } from '@patternfly/react-core/dist/dynamic/components/Content';
@@ -10,8 +10,6 @@ import { useAppServices } from '../../../../shared/contexts/ServiceContext';
 import { useGroupMembersQuery } from '../../../../shared/data/queries/groups';
 import messages from '../../../../Messages';
 import type { Group } from '../types';
-
-const memberType = defineMessage({ id: 'onprem.principal.type', defaultMessage: 'Type' });
 
 interface GroupsMembersTableProps {
   group: Group;
@@ -35,7 +33,7 @@ export const GroupsMembersTable: React.FC<GroupsMembersTableProps> = ({ group })
     intl.formatMessage(messages.username),
     intl.formatMessage(messages.email),
     intl.formatMessage(messages.status),
-    ...(onPremServiceAccounts ? [intl.formatMessage(memberType)] : []),
+    ...(onPremServiceAccounts ? [intl.formatMessage(messages.onPremPrincipalType)] : []),
   ];
 
   if (isLoading) {

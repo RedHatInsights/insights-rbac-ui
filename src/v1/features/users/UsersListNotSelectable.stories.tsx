@@ -1,4 +1,3 @@
-import { http, HttpResponse } from 'msw';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectLoadingVisible } from '../../../test-utils/interactionHelpers';
@@ -164,15 +163,10 @@ export const OnPremDefaultIncludesServiceAccounts: Story = {
     permissions: ['rbac:*:*'],
     msw: {
       handlers: [
-        http.get('/api/rbac/v1/principals/', ({ request }) => {
-          const type = new URL(request.url).searchParams.get('type') ?? 'user';
-          const principals = [
-            { ...FIRST_USER, type: 'user' },
-            { username: 'cost-mgmt-operator', type: 'service-account', is_active: true },
-          ];
-          const data = principals.filter((principal) => type === 'all' || principal.type === type);
-          return HttpResponse.json({ data, meta: { count: data.length } });
-        }),
+        ...usersHandlers([
+          { ...FIRST_USER, type: 'user' },
+          { username: 'cost-mgmt-operator', email: '', type: 'service-account', is_active: true },
+        ] as unknown as Parameters<typeof usersHandlers>[0]),
       ],
     },
   },
