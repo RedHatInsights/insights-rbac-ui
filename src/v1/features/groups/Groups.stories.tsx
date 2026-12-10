@@ -1,6 +1,8 @@
+import { http, HttpResponse } from 'msw';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Groups } from './Groups';
+import { ServiceProvider, useAppServices } from '../../../shared/contexts/ServiceContext';
 import { groupsErrorHandlers, groupsHandlers } from '../../data/mocks/groups.handlers';
 import { groupMembersHandlers } from '../../../shared/data/mocks/groupMembers.handlers';
 import { groupRolesHandlers } from '../../../shared/data/mocks/groupRoles.handlers';
@@ -388,6 +390,48 @@ export const MembersExpansion: Story = {
 };
 
 // Default groups behavior (admin and platform default)
+export const OnPremMembersExpansion: Story = {
+  tags: ['env:stage', 'perm:org-admin', 'onprem-members-expansion'],
+  decorators: [
+    function WithOnPremServiceAccounts(Story) {
+      const services = useAppServices();
+      return (
+        <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+          <Story />
+        </ServiceProvider>
+      );
+    },
+  ],
+  parameters: {
+    chrome: { environment: 'stage' },
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [
+        http.get('/api/rbac/v1/groups/group-1/principals/', ({ request }) => {
+          const serviceAccount = { username: 'cost-mgmt-operator', type: 'service-account', is_active: true };
+          const data = new URL(request.url).searchParams.get('principal_type') === 'all' ? [...mockMembersData, serviceAccount] : mockMembersData;
+          return HttpResponse.json({ data, meta: { count: data.length } });
+        }),
+        ...groupsHandlers(allGroupsWithDefaults),
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Expand members and check both principal types', async () => {
+      const groupRow = await canvas.findByRole('row', { name: new RegExp(mockGroups[0].name) });
+      await userEvent.click(within(groupRow).getByRole('button', { name: String(mockGroups[0].principalCount) }));
+
+      const serviceAccount = await canvas.findByRole('row', { name: /cost-mgmt-operator/ });
+      expect(within(serviceAccount).getByText('Service account', { exact: true })).toBeInTheDocument();
+      const human = canvas.getByRole('row', { name: /john.doe@example.com/ });
+      expect(within(human).getByText('User', { exact: true })).toBeInTheDocument();
+    });
+  },
+};
+
 // Tests: non-selectable rows, no actions, "All" member count, members not expandable
 export const DefaultGroupsBehavior: Story = {
   tags: ['env:stage', 'perm:org-admin'],

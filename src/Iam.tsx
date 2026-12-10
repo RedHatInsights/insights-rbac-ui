@@ -24,6 +24,7 @@ const NOTIFICATION_DISMISS_DELAY = 3000;
 
 export interface IamProps {
   testMode?: boolean;
+  onPremServiceAccounts?: boolean;
 }
 
 /**
@@ -31,7 +32,12 @@ export interface IamProps {
  * Wires all Chrome/Unleash values into ServiceProvider so data layer hooks
  * can access them via useAppServices() without importing platform hooks.
  */
-const SharedProviders: React.FC<IamProps & { locale: string; children: React.ReactNode }> = ({ testMode, locale, children }) => {
+const SharedProviders: React.FC<IamProps & { locale: string; children: React.ReactNode }> = ({
+  testMode,
+  locale,
+  onPremServiceAccounts,
+  children,
+}) => {
   const addNotification = useAddNotification() as AddNotificationFn;
   const { getToken } = usePlatformAuth();
   const { environment, ssoUrl } = usePlatformEnvironment();
@@ -50,7 +56,7 @@ const SharedProviders: React.FC<IamProps & { locale: string; children: React.Rea
 
   return (
     <ApiErrorProvider>
-      <ServiceProvider value={services}>
+      <ServiceProvider value={{ ...services, onPremServiceAccounts }}>
         <QueryClientSetup testMode={testMode}>
           <ApiErrorBoundary>{children}</ApiErrorBoundary>
         </QueryClientSetup>
@@ -97,7 +103,7 @@ const VersionRouter: React.FC = () => {
  * - SharedProviders (error handling, services, query client)
  * - VersionRouter → IamV1 or IamV2
  */
-export const Iam: React.FC<IamProps> = ({ testMode = false }) => {
+export const Iam: React.FC<IamProps> = ({ testMode = false, onPremServiceAccounts }) => {
   const locale = useChromeLocale() ?? 'en';
 
   const notificationStore = React.useMemo(() => {
@@ -110,7 +116,7 @@ export const Iam: React.FC<IamProps> = ({ testMode = false }) => {
   return (
     <IntlMessagesProvider locale={locale}>
       <NotificationsProvider store={notificationStore}>
-        <SharedProviders testMode={testMode} locale={locale}>
+        <SharedProviders testMode={testMode} locale={locale} onPremServiceAccounts={onPremServiceAccounts}>
           <VersionRouter />
         </SharedProviders>
       </NotificationsProvider>

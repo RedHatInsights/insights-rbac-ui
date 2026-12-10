@@ -9,6 +9,7 @@ import { Button } from '@patternfly/react-core/dist/dynamic/components/Button';
 import Section from '@redhat-cloud-services/frontend-components/Section';
 
 import { DefaultEmptyStateNoData, DefaultEmptyStateNoResults, TableView, useTableState } from '@redhat-cloud-services/frontend-components/TableView';
+import { useAppServices } from '../../../../../shared/contexts/ServiceContext';
 import { ActionDropdown } from '../../../../../shared/components/ActionDropdown';
 import { ExternalLink } from '../../../../../shared/components/navigation/ExternalLink';
 import { DefaultServiceAccountsAlert } from '../../components/DefaultServiceAccountsAlert';
@@ -35,7 +36,8 @@ export const GroupServiceAccounts: React.FC<GroupServiceAccountsProps> = (props)
 
   // Permissions
   const { userAccessAdministrator, orgAdmin } = useUserData();
-  const hasPermissions = orgAdmin || userAccessAdministrator;
+  const { onPremServiceAccounts } = useAppServices();
+  const hasPermissions = orgAdmin || (!onPremServiceAccounts && userAccessAdministrator);
 
   // For default access groups, we need to first get the system group UUID
   const isPlatformDefaultRoute = groupId === DEFAULT_ACCESS_GROUP_ID;
@@ -60,7 +62,7 @@ export const GroupServiceAccounts: React.FC<GroupServiceAccountsProps> = (props)
   const group = groupData;
 
   // Table configuration
-  const { columnConfig, cellRenderers, filterConfig } = useGroupServiceAccountsTableConfig({ intl });
+  const { columnConfig, cellRenderers, filterConfig } = useGroupServiceAccountsTableConfig({ intl, onPremServiceAccounts });
 
   // useTableState for all state management - provides apiParams for queries
   const tableState = useTableState<typeof columns, ServiceAccount>({
@@ -193,14 +195,16 @@ export const GroupServiceAccounts: React.FC<GroupServiceAccountsProps> = (props)
   return (
     <Fragment>
       <Section type="content" id="tab-service-accounts">
-        <Alert
-          className="pf-v6-u-mb-md"
-          variant="info"
-          isInline
-          title={intl.formatMessage(messages.visitServiceAccountsPage, {
-            link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
-          })}
-        />
+        {!onPremServiceAccounts && (
+          <Alert
+            className="pf-v6-u-mb-md"
+            variant="info"
+            isInline
+            title={intl.formatMessage(messages.visitServiceAccountsPage, {
+              link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
+            })}
+          />
+        )}
 
         <TableView<typeof columns, ServiceAccount>
           columns={columns}
