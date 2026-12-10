@@ -237,7 +237,8 @@
       "failureReason": "Final Phrase job ended with status CANCELLED"
     },
     "ja": {
-      "phase": "pending"
+      "phase": "failed",
+      "failureReason": "Final Phrase job ended with status CANCELLED"
     },
     "ko": {
       "phase": "pending"
