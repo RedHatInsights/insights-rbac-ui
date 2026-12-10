@@ -8,10 +8,9 @@ import messages from '../../../../Messages';
 interface RoleCreationSuccessProps {
   onClose: () => void;
   onCreateAnother?: () => void;
-  onAddToGroup?: () => void;
 }
 
-export const RoleCreationSuccess: React.FC<RoleCreationSuccessProps> = ({ onClose, onCreateAnother, onAddToGroup }) => {
+export const RoleCreationSuccess: React.FC<RoleCreationSuccessProps> = ({ onClose, onCreateAnother }) => {
   const intl = useIntl();
   return (
     <EmptyState
@@ -24,18 +23,11 @@ export const RoleCreationSuccess: React.FC<RoleCreationSuccessProps> = ({ onClos
         <Button onClick={onClose} variant="primary">
           {intl.formatMessage(messages.exit)}
         </Button>
-        {(onCreateAnother || onAddToGroup) && (
+        {onCreateAnother && (
           <EmptyStateActions>
-            {onCreateAnother && (
-              <Button onClick={onCreateAnother} variant="link">
-                {intl.formatMessage(messages.createAnotherRole)}
-              </Button>
-            )}
-            {onAddToGroup && (
-              <Button onClick={onAddToGroup} variant="link">
-                {intl.formatMessage(messages.addRoleToGroup)}
-              </Button>
-            )}
+            <Button onClick={onCreateAnother} variant="link">
+              {intl.formatMessage(messages.createAnotherRole)}
+            </Button>
           </EmptyStateActions>
         )}
       </EmptyStateFooter>
