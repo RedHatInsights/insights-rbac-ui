@@ -19,6 +19,8 @@ Full CRUD for groups in the v1 User Access model. A group is a collection of pri
 
 All data fetching uses hooks from `src/data/queries/groups.ts`. See `groupsKeys` for the query key factory. Cache invalidation happens at `groupsKeys.all` after any mutation.
 
+The expanded Members count on on-prem lists both users and service accounts. The group detail tabs provide separate management actions for each type.
+
 ## Constraints
 
 - The v1 API types are broken — use the `(api.method as any)` pattern. See [API Client Patterns](../../docs/APIClientPatterns.mdx).

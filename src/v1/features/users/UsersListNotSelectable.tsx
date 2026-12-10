@@ -4,7 +4,7 @@ import { DefaultEmptyStateNoData, DefaultEmptyStateNoResults, TableView } from '
 import { useTableState } from '@redhat-cloud-services/frontend-components/TableView';
 import type { CellRendererMap, ColumnConfigMap, FilterConfig } from '@redhat-cloud-services/frontend-components/TableView';
 import paths from '../../utilities/pathnames';
-import { useIntl } from 'react-intl';
+import { defineMessages, useIntl } from 'react-intl';
 import messages from '../../../Messages';
 import { useCommonAuthModel } from '../../../capabilities/useCommonAuthModel';
 import { useFedRAMPMode } from '../../../capabilities/useFedRAMPMode';
@@ -26,8 +26,17 @@ import { OrgAdminToggle } from './OrgAdminToggle';
 import { ActivateToggle } from './components/ActivateToggle';
 import { SupportCasesToggle } from '../../../shared/components/SupportCasesToggle';
 import pathnames from '../../utilities/pathnames';
-import { useChangeUserStatusMutation, useUsersQuery } from '../../../shared/data/queries/users';
+import { type UseUsersQueryParams, useChangeUserStatusMutation, useUsersQuery } from '../../../shared/data/queries/users';
 import { useSupportCasesPermissions } from '../../../shared/hooks/useSupportCasesPermissions';
+import { useAppServices } from '../../../shared/contexts/ServiceContext';
+
+const principalMessages = defineMessages({
+  type: { id: 'onprem.principal.type', defaultMessage: 'Type' },
+  users: { id: 'onprem.principal.users', defaultMessage: 'Users' },
+  user: { id: 'onprem.principal.user', defaultMessage: 'User' },
+  serviceAccount: { id: 'onprem.principal.serviceAccount', defaultMessage: 'Service account' },
+  serviceAccounts: { id: 'onprem.principal.serviceAccounts', defaultMessage: 'Service accounts' },
+});
 
 interface UsersListNotSelectableProps {
   userLinks: boolean;
@@ -41,6 +50,7 @@ interface UsersListNotSelectableProps {
 // User type for this component
 interface User {
   id?: string;
+  type?: 'user' | 'service-account';
   username: string;
   email: string;
   first_name?: string;
@@ -57,10 +67,12 @@ const columnsWithSupportCases = ['org_admin', 'manage_support_cases', 'username'
 
 type BaseColumns = typeof baseColumns;
 type ColumnsWithSupportCases = typeof columnsWithSupportCases;
-type AllColumns = BaseColumns | ColumnsWithSupportCases;
+const onPremColumns = ['org_admin', 'username', 'type', 'email', 'first_name', 'last_name', 'status'] as const;
+type AllColumns = BaseColumns | ColumnsWithSupportCases | typeof onPremColumns;
 
 const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLinks, props, usesMetaInURL }) => {
   const intl = useIntl();
+  const { onPremServiceAccounts } = useAppServices();
   const { orgAdmin } = useUserData();
   const { isEnabled: isCommonAuthModel } = useCommonAuthModel();
   const isITLess = useFedRAMPMode();
@@ -74,7 +86,7 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
 
   // Show support cases column only for non-ITLess org admins with common auth model enabled
   const showSupportCases = isCommonAuthModel && orgAdmin && !isITLess;
-  const columns = showSupportCases ? columnsWithSupportCases : baseColumns;
+  const columns = onPremServiceAccounts ? onPremColumns : showSupportCases ? columnsWithSupportCases : baseColumns;
 
   // Get user ID for row identification
   const getUserId = useCallback((user: User) => user.username, []);
@@ -90,6 +102,14 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
     initialFilters: { status: ['Active'] },
     syncWithUrl: usesMetaInURL,
   });
+
+  const typeFilter = tableState.filters.type;
+  const selectedType = Array.isArray(typeFilter) && typeFilter.length === 1 ? typeFilter[0] : undefined;
+  const principalType: UseUsersQueryParams['principalType'] = !onPremServiceAccounts
+    ? undefined
+    : selectedType === 'user' || selectedType === 'service-account'
+      ? selectedType
+      : 'all';
 
   // Derived: Query params calculated from tableState (no useState sync needed)
   const queryParams = useMemo(() => {
@@ -111,8 +131,9 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
       username: (tableState.filters.username as string) || undefined,
       email: (tableState.filters.email as string) || undefined,
       status,
+      principalType,
     };
-  }, [tableState.apiParams, tableState.filters]);
+  }, [tableState.apiParams, tableState.filters, principalType]);
 
   // React Query for users data
   const { data: usersData, isLoading } = useUsersQuery(queryParams);
@@ -154,6 +175,7 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
       org_admin: { label: intl.formatMessage(messages.orgAdministrator), headerModifier: 'wrap' },
       manage_support_cases: { label: intl.formatMessage(messages.manageSupportCases), headerModifier: 'wrap' },
       username: { label: intl.formatMessage(messages.username), sortable: true, headerModifier: 'wrap' },
+      type: { label: intl.formatMessage(principalMessages.type), headerModifier: 'wrap' },
       email: { label: intl.formatMessage(messages.email), headerModifier: 'wrap' },
       first_name: { label: intl.formatMessage(messages.firstName), headerModifier: 'wrap' },
       last_name: { label: intl.formatMessage(messages.lastName), headerModifier: 'wrap' },
@@ -166,6 +188,7 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
   const cellRenderers: CellRendererMap<AllColumns, User> = useMemo(
     () => ({
       org_admin: (user) => {
+        if (user.type === 'service-account') return '—';
         if (isCommonAuthModel) {
           const userId = typeof user.external_source_id === 'string' ? Number(user.external_source_id) : user.external_source_id;
           return (
@@ -207,12 +230,20 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
           />
         );
       },
-      username: (user) => (userLinks ? <AppLink to={pathnames['user-detail'].link(user.username)}>{user.username}</AppLink> : user.username),
-      email: (user) => user.email,
-      first_name: (user) => user.first_name ?? '',
-      last_name: (user) => user.last_name ?? '',
+      username: (user) => {
+        if (user.type === 'service-account') {
+          if (!userLinks) return user.username;
+          const search = new URLSearchParams({ service_account: user.username });
+          return <AppLink to={`${pathnames.groups.link()}?${search}`}>{user.username}</AppLink>;
+        }
+        return userLinks ? <AppLink to={pathnames['user-detail'].link(user.username)}>{user.username}</AppLink> : user.username;
+      },
+      type: (user) => intl.formatMessage(user.type === 'service-account' ? principalMessages.serviceAccount : principalMessages.user),
+      email: (user) => (user.type === 'service-account' ? '—' : user.email),
+      first_name: (user) => (user.type === 'service-account' ? '—' : (user.first_name ?? '')),
+      last_name: (user) => (user.type === 'service-account' ? '—' : (user.last_name ?? '')),
       status: (user) => {
-        if (isCommonAuthModel && orgAdmin) {
+        if (isCommonAuthModel && orgAdmin && user.type !== 'service-account') {
           const extId = typeof user.external_source_id === 'string' ? Number(user.external_source_id) : user.external_source_id;
           return (
             <ActivateToggle
@@ -236,6 +267,19 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
   // Filter configuration
   const filterConfig: FilterConfig[] = useMemo(
     () => [
+      ...(onPremServiceAccounts
+        ? [
+            {
+              type: 'checkbox' as const,
+              id: 'type',
+              label: intl.formatMessage(principalMessages.type),
+              options: [
+                { id: 'user', label: intl.formatMessage(principalMessages.users) },
+                { id: 'service-account', label: intl.formatMessage(principalMessages.serviceAccounts) },
+              ],
+            },
+          ]
+        : []),
       {
         type: 'text',
         id: 'username',
@@ -258,7 +302,7 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
         ],
       },
     ],
-    [intl],
+    [intl, onPremServiceAccounts],
   );
 
   const handleBulkActivation = useCallback(
@@ -378,9 +422,9 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
         getRowId={getUserId}
         cellRenderers={cellRenderers}
         filterConfig={filterConfig}
-        selectable={isCommonAuthModel && orgAdmin}
+        selectable={isCommonAuthModel && orgAdmin && (!principalType || principalType === 'user')}
         toolbarActions={toolbarActions}
-        bulkActions={bulkActions}
+        bulkActions={!principalType || principalType === 'user' ? bulkActions : undefined}
         emptyStateNoData={
           <DefaultEmptyStateNoData
             title={intl.formatMessage(messages.configureItems, { items: intl.formatMessage(messages.users) })}

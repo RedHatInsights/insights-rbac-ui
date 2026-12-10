@@ -1,3 +1,4 @@
+import { useAppServices } from '../../../../../shared/contexts/ServiceContext';
 import { Alert } from '@patternfly/react-core/dist/dynamic/components/Alert';
 import { Button } from '@patternfly/react-core/dist/dynamic/components/Button';
 import { Modal } from '@patternfly/react-core/dist/dynamic/deprecated/components/Modal';
@@ -41,6 +42,7 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
   groupName: name,
 }) => {
   const intl = useIntl();
+  const { onPremServiceAccounts } = useAppServices();
   const { groupId: uuid } = useParams();
   const [selectedAccounts, setSelectedAccounts] = useState<ServiceAccount[]>([]);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -78,7 +80,7 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
       try {
         await addServiceAccountsMutation.mutateAsync({
           groupId: targetGroupId,
-          serviceAccounts: selectedAccounts.map((sa) => sa.clientId),
+          serviceAccounts: selectedAccounts.map((sa) => (onPremServiceAccounts ? sa.uuid : sa.clientId)),
         });
         // Success notification is handled by the mutation
         postMethod();
@@ -123,16 +125,18 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
           <StackItem>
             <Content>
               {intl.formatMessage(messages.addServiceAccountsToGroupDescription)}
-              <Alert
-                className="pf-v6-u-mt-sm rbac-service-accounts-alert"
-                variant="info"
-                component="span"
-                isInline
-                isPlain
-                title={intl.formatMessage(messages.visitServiceAccountsPage, {
-                  link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
-                })}
-              />
+              {!onPremServiceAccounts && (
+                <Alert
+                  className="pf-v6-u-mt-sm rbac-service-accounts-alert"
+                  variant="info"
+                  component="span"
+                  isInline
+                  isPlain
+                  title={intl.formatMessage(messages.visitServiceAccountsPage, {
+                    link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
+                  })}
+                />
+              )}
             </Content>
           </StackItem>
           <StackItem className="rbac-add-service-account-modal">
