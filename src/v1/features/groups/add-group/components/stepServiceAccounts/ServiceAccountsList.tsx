@@ -84,7 +84,12 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
       description: (sa) => sa.description || '—',
       clientId: (sa) => getServiceAccountIdentifier(sa.clientId, sa.type, satEnabled),
       owner: (sa) => sa.createdBy,
-      timeCreated: (sa) => (sa.createdAt ? <DateFormat date={sa.createdAt} type={getDateFormat(String(sa.createdAt))} /> : '—'),
+      timeCreated: (sa) => {
+        if (sa.createdAt == null) return '—';
+        // createdAt is already in milliseconds (normalized in API layer)
+        const dateStr = new Date(sa.createdAt).toISOString();
+        return <DateFormat date={dateStr} type={getDateFormat(dateStr)} />;
+      },
     }),
     [satEnabled],
   );
