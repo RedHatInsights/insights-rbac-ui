@@ -12,7 +12,7 @@ import useUserData from '../../hooks/useUserData';
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet, useSearchParams } from 'react-router-dom';
-import { defineMessages, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
 
 // PatternFly imports
 import { Button } from '@patternfly/react-core/dist/dynamic/components/Button';
@@ -48,11 +48,6 @@ import { getBackRoute } from '../../../shared/helpers/navigation';
 import messages from '../../../Messages';
 import pathnames from '../../utilities/pathnames';
 import type { Group } from './types';
-
-const serviceAccountMessages = defineMessages({
-  groups: { id: 'onprem.principal.groups', defaultMessage: 'Groups for {username}' },
-  allGroups: { id: 'onprem.principal.allGroups', defaultMessage: 'View all groups' },
-});
 
 // =============================================================================
 // Groups Component
@@ -229,8 +224,8 @@ export const Groups: React.FC = () => {
       title={
         serviceAccount
           ? {
-              title: intl.formatMessage(serviceAccountMessages.groups, { username: serviceAccount }),
-              description: <AppLink to={pathnames.groups.link()}>{intl.formatMessage(serviceAccountMessages.allGroups)}</AppLink>,
+              title: intl.formatMessage(messages.onPremPrincipalGroups, { username: serviceAccount }),
+              description: <AppLink to={pathnames.groups.link()}>{intl.formatMessage(messages.onPremViewAllGroups)}</AppLink>,
             }
           : { title: intl.formatMessage(messages.groups) }
       }

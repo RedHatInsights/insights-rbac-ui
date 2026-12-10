@@ -4,7 +4,7 @@ import { DefaultEmptyStateNoData, DefaultEmptyStateNoResults, TableView } from '
 import { useTableState } from '@redhat-cloud-services/frontend-components/TableView';
 import type { CellRendererMap, ColumnConfigMap, FilterConfig } from '@redhat-cloud-services/frontend-components/TableView';
 import paths from '../../utilities/pathnames';
-import { defineMessages, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
 import messages from '../../../Messages';
 import { useCommonAuthModel } from '../../../capabilities/useCommonAuthModel';
 import { useFedRAMPMode } from '../../../capabilities/useFedRAMPMode';
@@ -29,14 +29,6 @@ import pathnames from '../../utilities/pathnames';
 import { type UseUsersQueryParams, useChangeUserStatusMutation, useUsersQuery } from '../../../shared/data/queries/users';
 import { useSupportCasesPermissions } from '../../../shared/hooks/useSupportCasesPermissions';
 import { useAppServices } from '../../../shared/contexts/ServiceContext';
-
-const principalMessages = defineMessages({
-  type: { id: 'onprem.principal.type', defaultMessage: 'Type' },
-  users: { id: 'onprem.principal.users', defaultMessage: 'Users' },
-  user: { id: 'onprem.principal.user', defaultMessage: 'User' },
-  serviceAccount: { id: 'onprem.principal.serviceAccount', defaultMessage: 'Service account' },
-  serviceAccounts: { id: 'onprem.principal.serviceAccounts', defaultMessage: 'Service accounts' },
-});
 
 interface UsersListNotSelectableProps {
   userLinks: boolean;
@@ -175,7 +167,7 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
       org_admin: { label: intl.formatMessage(messages.orgAdministrator), headerModifier: 'wrap' },
       manage_support_cases: { label: intl.formatMessage(messages.manageSupportCases), headerModifier: 'wrap' },
       username: { label: intl.formatMessage(messages.username), sortable: true, headerModifier: 'wrap' },
-      type: { label: intl.formatMessage(principalMessages.type), headerModifier: 'wrap' },
+      type: { label: intl.formatMessage(messages.onPremPrincipalType), headerModifier: 'wrap' },
       email: { label: intl.formatMessage(messages.email), headerModifier: 'wrap' },
       first_name: { label: intl.formatMessage(messages.firstName), headerModifier: 'wrap' },
       last_name: { label: intl.formatMessage(messages.lastName), headerModifier: 'wrap' },
@@ -233,12 +225,12 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
       username: (user) => {
         if (user.type === 'service-account') {
           if (!userLinks) return user.username;
-          const search = new URLSearchParams({ service_account: user.username });
-          return <AppLink to={`${pathnames.groups.link()}?${search}`}>{user.username}</AppLink>;
+          const search = new URLSearchParams({ service_account: user.username }).toString();
+          return <AppLink to={{ pathname: pathnames.groups.link(), search }}>{user.username}</AppLink>;
         }
         return userLinks ? <AppLink to={pathnames['user-detail'].link(user.username)}>{user.username}</AppLink> : user.username;
       },
-      type: (user) => intl.formatMessage(user.type === 'service-account' ? principalMessages.serviceAccount : principalMessages.user),
+      type: (user) => intl.formatMessage(user.type === 'service-account' ? messages.serviceAccount : messages.userCapitalized),
       email: (user) => (user.type === 'service-account' ? '—' : user.email),
       first_name: (user) => (user.type === 'service-account' ? '—' : (user.first_name ?? '')),
       last_name: (user) => (user.type === 'service-account' ? '—' : (user.last_name ?? '')),
@@ -272,10 +264,10 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
             {
               type: 'checkbox' as const,
               id: 'type',
-              label: intl.formatMessage(principalMessages.type),
+              label: intl.formatMessage(messages.onPremPrincipalType),
               options: [
-                { id: 'user', label: intl.formatMessage(principalMessages.users) },
-                { id: 'service-account', label: intl.formatMessage(principalMessages.serviceAccounts) },
+                { id: 'user', label: intl.formatMessage(messages.users) },
+                { id: 'service-account', label: intl.formatMessage(messages.serviceAccounts) },
               ],
             },
           ]
