@@ -48,7 +48,7 @@
     {
       "uid": "ZrWq79fyoH8u7dEXZ2q3l3",
       "innerId": "57",
-      "status": "NEW",
+      "status": "CANCELLED",
       "providers": [],
       "sourceLang": "en_us",
       "targetLang": "zh_cn",
@@ -94,7 +94,7 @@
     {
       "uid": "3si75K83eToO391cD0WMLa",
       "innerId": "58",
-      "status": "NEW",
+      "status": "CANCELLED",
       "providers": [],
       "sourceLang": "en_us",
       "targetLang": "fr",
@@ -140,7 +140,7 @@
     {
       "uid": "VYfHjusaTCG81W05IrRwh6",
       "innerId": "59",
-      "status": "NEW",
+      "status": "CANCELLED",
       "providers": [],
       "sourceLang": "en_us",
       "targetLang": "ko",
@@ -186,7 +186,7 @@
     {
       "uid": "OsvE1qPcdPgicGxDP0gXO6",
       "innerId": "60",
-      "status": "NEW",
+      "status": "CANCELLED",
       "providers": [],
       "sourceLang": "en_us",
       "targetLang": "ja",
