@@ -95,9 +95,25 @@ export interface SeedServiceAccountInput {
   name?: string;
 }
 
+/**
+ * A stage account that exists solely to be mutated and restored by the gated write tier.
+ *
+ * Distinct from `seededUsers` (read-only test data) and from personas (auth-linked accounts
+ * the suite logs in as). This user is never authenticated as and holds no credentials
+ * anywhere in the repo or in the Konflux Vault blob — that absence is the safety property,
+ * not an oversight. See the `note` field in the fixture.
+ */
+export interface SeedMutationTargetInput {
+  username: string;
+  /** Baseline address. Informational — the specs read the live value rather than trusting this. */
+  email?: string;
+  note?: string;
+}
+
 export interface SeedFixture {
   personas?: Partial<Record<PersonaType, SeedPersonaInput>>;
   seededUsers?: SeededUserInput[];
+  mutationTargetUser?: SeedMutationTargetInput;
   roles?: SeedRoleInput[];
   groups?: SeedGroupInput[];
   workspaces?: SeedWorkspaceInput[];
@@ -362,6 +378,19 @@ export function getSeededUsernames(version?: 'v1' | 'v2'): string[] {
  */
 export function getSeededUsername(index = 0, version?: 'v1' | 'v2'): string | undefined {
   return getSeededUsernames(version)[index];
+}
+
+/**
+ * The account the gated write tier is allowed to mutate, or `undefined` if none is
+ * configured — in which case the write tier must skip rather than fall back.
+ *
+ * There is deliberately no default and no index-based lookup. Falling back to
+ * `seededUsers[0]` would silently retarget real writes at `iqe_rbac_v1_normal`, which is
+ * simultaneously the ReadOnlyUser login identity, a seeded group member, and the subject
+ * of read-only specs. "No target configured" must fail closed.
+ */
+export function getMutationTargetUsername(version?: 'v1' | 'v2'): string | undefined {
+  return getSeedFixture(version).mutationTargetUser?.username;
 }
 
 // ============================================================================

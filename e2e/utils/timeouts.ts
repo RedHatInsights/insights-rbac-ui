@@ -57,6 +57,16 @@ export const E2E_TIMEOUTS = {
   /** Modal close after API call (create/update/delete) */
   MUTATION_COMPLETE: 15_000,
 
+  /**
+   * Budget for an eventually-consistent backend to report its own write.
+   *
+   * The IT Account API is read-after-write inconsistent: an immediate re-read can return
+   * the pre-update state (see the comments on `useToggleManageSupportCasesMutation` and
+   * `useUpdateUserEmailMutation` in src/shared/data/queries/users.ts). A write round-trip
+   * test must poll across this window rather than assert once.
+   */
+  ACCOUNT_API_CONSISTENCY: 60_000,
+
   // ─────────────────────────────────────────────────────────────────────
   // Setup & Cache Warming (one-time operations)
   // ─────────────────────────────────────────────────────────────────────

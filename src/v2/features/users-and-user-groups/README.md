@@ -10,6 +10,8 @@ The v2 equivalent of `src/features/users/` and `src/features/groups/` combined. 
 
 Top-level container (`UsersAndUserGroups.tsx`) — owns the Users / User Groups tab bar, routes to child pages via `<Outlet>`.
 
+- **User export banner** (`UserExportBanner` from `src/shared/components/`) — temporary informational banner directing org admins to the legacy user list for CSV export. Shown only to org admins and hidden in ITLess / FedRAMP environments (the legacy portal is unavailable there). Remove this sub-feature once export is available on the console Users page.
+
 **users/**
 
 - `Users.tsx` — paginated, filterable user list
