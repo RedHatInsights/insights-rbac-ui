@@ -24,6 +24,7 @@ export interface MockServiceAccount {
   owner: string;
   timeCreated: string;
   type?: string;
+  expiresAt?: number;
   description: string;
 }
 
