@@ -242,7 +242,13 @@ export const Groups: React.FC = () => {
         serviceAccount
           ? {
               title: intl.formatMessage(messages.onPremPrincipalGroups, { username: serviceAccount }),
-              description: <AppLink to={pathnames.groups.link()}>{intl.formatMessage(messages.onPremViewAllGroups)}</AppLink>,
+              description: (
+                // The table reads URL filters only on mount; clear its stored scope so a
+                // later filter change cannot write service_account back to the URL.
+                <AppLink to={pathnames.groups.link()} onClick={() => tableState.clearAllFilters()}>
+                  {intl.formatMessage(messages.onPremViewAllGroups)}
+                </AppLink>
+              ),
             }
           : { title: intl.formatMessage(messages.groups) }
       }

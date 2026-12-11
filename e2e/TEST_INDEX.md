@@ -64,6 +64,23 @@ Quick reference for where to add tests. Search this file before creating new tes
 | OrgAdmin navigates to role from group | `group-detail.spec.ts`     | `OrgAdmin`                    | Requires seeded role attached    |
 | OrgAdmin adds member to group         | `group-membership.spec.ts` | `OrgAdmin Lifecycle`          | Use SEEDED_GROUP_NAME            |
 
+**Not covered, blocked on an on-prem target:** the on-prem service-account flows
+(`onPremServiceAccounts`, backed by rbac-mini). Stage never enables this mode, so specs here
+cannot reach them. They need `E2E_BASE_URL` pointing at an on-prem Cost Management install
+with an org-admin persona and a seeded `cost-mgmt-operator` service account. Planned specs,
+in `v1/groups/onprem-service-accounts.spec.ts`:
+
+- Users → select `cost-mgmt-operator` → Groups at `?service_account=cost-mgmt-operator`;
+  the scope survives Name filtering and Edit, and "View all groups" clears it.
+- Users reload with `?type=service-account` keeps only service accounts.
+- An org admin adds and removes a service account on a regular group; Members updates.
+- The bootstrap group's service accounts are read-only, including the direct
+  `.../service-accounts/remove` URL.
+
+Until then, Storybook journeys cover these flows: `Groups.stories.tsx` (`OnPrem*`),
+`UsersListNotSelectable.stories.tsx` (`OnPremServiceAccountTypeFromUrl`),
+`GroupServiceAccounts.stories.tsx` and `ServiceAccountsList.stories.tsx` (`OnPrem*`).
+
 ## V1 Roles
 
 | Scenario                            | File                      | Describe Block                     | Setup Notes                      |

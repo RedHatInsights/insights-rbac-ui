@@ -503,6 +503,28 @@ export const OnPremServiceAccountScope: Story = {
   },
 };
 
+export const OnPremLeaveServiceAccountScope: Story = {
+  ...OnPremServiceAccountScope,
+  // Match the /iam-prefixed link target with the same route so Groups stays mounted, as in the app.
+  parameters: { ...OnPremServiceAccountScope.parameters, routerPath: '*' },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const location = () => canvas.queryByTestId('router-location')?.textContent ?? '';
+
+    await step('Leave the scope through View all groups', async () => {
+      scopedGroupsListSpy.mockClear();
+      await userEvent.click(await canvas.findByRole('link', { name: 'View all groups' }));
+      await waitFor(() => expect(location()).not.toContain('service_account'));
+    });
+
+    await step('A later name filter keeps the list unscoped', async () => {
+      await userEvent.type(await canvas.findByPlaceholderText(/filter by name/i), 'Test');
+      await waitFor(() => expect(scopedGroupsListSpy).toHaveBeenLastCalledWith({ serviceAccount: null, name: 'Test' }));
+      expect(location()).not.toContain('service_account');
+    });
+  },
+};
+
 // Tests: non-selectable rows, no actions, "All" member count, members not expandable
 export const DefaultGroupsBehavior: Story = {
   tags: ['env:stage', 'perm:org-admin'],
