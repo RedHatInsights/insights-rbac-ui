@@ -40,5 +40,32 @@ export function useServiceAccountsQuery(params?: { page?: number; perPage?: numb
   });
 }
 
+/**
+ * Fetch one page of on-prem service accounts from Mini (rbac-mini).
+ *
+ * Mini lists them as principals of type `service-account` and returns the
+ * total in `meta.count`, so pages use the exact size.
+ *
+ * @tag api-v1-onprem - Uses the rbac-mini principals API
+ */
+export function useOnPremServiceAccountsQuery(params: { page: number; perPage: number }, options?: { enabled?: boolean }) {
+  const { axios } = useAppServices();
+  const { page, perPage } = params;
+
+  return useQuery({
+    queryKey: [...serviceAccountsKeys.lists(), 'onprem', { page, perPage }] as const,
+    queryFn: async (): Promise<{ data: ServiceAccount[]; count: number }> => {
+      const { data } = await axios.get<{ data: Array<{ username: string }>; meta?: { count?: number } }>('/api/rbac/v1/principals/', {
+        params: { type: 'service-account', limit: perPage, offset: (page - 1) * perPage },
+      });
+      return {
+        data: data.data.map(({ username }) => ({ id: username, clientId: '', name: username }) as ServiceAccount),
+        count: data.meta?.count ?? (page - 1) * perPage + data.data.length,
+      };
+    },
+    enabled: options?.enabled ?? true,
+  });
+}
+
 // Re-export types
 export type { ServiceAccount };

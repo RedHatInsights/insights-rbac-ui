@@ -16,6 +16,7 @@ export type ColumnId = (typeof columns)[number];
 
 interface UseGroupServiceAccountsTableConfigOptions {
   intl: IntlShape;
+  onPremServiceAccounts?: boolean;
 }
 
 interface UseGroupServiceAccountsTableConfigReturn {
@@ -24,7 +25,10 @@ interface UseGroupServiceAccountsTableConfigReturn {
   filterConfig: FilterConfig[];
 }
 
-export function useGroupServiceAccountsTableConfig({ intl }: UseGroupServiceAccountsTableConfigOptions): UseGroupServiceAccountsTableConfigReturn {
+export function useGroupServiceAccountsTableConfig({
+  intl,
+  onPremServiceAccounts,
+}: UseGroupServiceAccountsTableConfigOptions): UseGroupServiceAccountsTableConfigReturn {
   const satEnabled = useServiceAccessTokens();
   const columnConfig: ColumnConfigMap<typeof columns> = useMemo(
     () => ({
@@ -53,7 +57,7 @@ export function useGroupServiceAccountsTableConfig({ intl }: UseGroupServiceAcco
   const filterConfig: FilterConfig[] = useMemo(() => {
     const clientIdLabel = intl.formatMessage(satEnabled ? messages.clientIdOrUsername : messages.clientId);
     const nameLabel = intl.formatMessage(messages.name);
-    return [
+    const filters: FilterConfig[] = [
       {
         type: 'text',
         id: 'clientId',
@@ -67,7 +71,8 @@ export function useGroupServiceAccountsTableConfig({ intl }: UseGroupServiceAcco
         placeholder: `Filter by ${nameLabel.toLowerCase()}`,
       },
     ];
-  }, [intl, satEnabled]);
+    return onPremServiceAccounts ? filters.filter(({ id }) => id === 'name') : filters;
+  }, [intl, onPremServiceAccounts, satEnabled]);
 
   return {
     columnConfig,

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Groups } from './Groups';
+import { ServiceProvider, useAppServices } from '../../../shared/contexts/ServiceContext';
 import { groupsErrorHandlers, groupsHandlers } from '../../data/mocks/groups.handlers';
 import { groupMembersHandlers } from '../../../shared/data/mocks/groupMembers.handlers';
 import { groupRolesHandlers } from '../../../shared/data/mocks/groupRoles.handlers';
@@ -388,6 +389,142 @@ export const MembersExpansion: Story = {
 };
 
 // Default groups behavior (admin and platform default)
+const onPremServiceAccountMember = { username: 'cost-mgmt-operator', email: '', type: 'service-account', is_active: true };
+
+export const OnPremMembersExpansion: Story = {
+  tags: ['env:stage', 'perm:org-admin', 'onprem-members-expansion'],
+  decorators: [
+    function WithOnPremServiceAccounts(Story) {
+      const services = useAppServices();
+      return (
+        <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+          <Story />
+        </ServiceProvider>
+      );
+    },
+  ],
+  parameters: {
+    chrome: { environment: 'stage' },
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [
+        ...groupMembersHandlers({
+          ...membersByGroupId,
+          'group-1': [...mockMembersData, onPremServiceAccountMember] as unknown as Parameters<typeof groupMembersHandlers>[0][string],
+        }),
+        ...groupsHandlers(allGroupsWithDefaults),
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Expand members and check both principal types', async () => {
+      const groupRow = await canvas.findByRole('row', { name: new RegExp(mockGroups[0].name) });
+      await userEvent.click(within(groupRow).getByRole('button', { name: String(mockGroups[0].principalCount) }));
+
+      const serviceAccount = await canvas.findByRole('row', { name: /cost-mgmt-operator/ });
+      expect(within(serviceAccount).getByText('Service account', { exact: true })).toBeInTheDocument();
+      const human = canvas.getByRole('row', { name: /john.doe@example.com/ });
+      expect(within(human).getByText('User', { exact: true })).toBeInTheDocument();
+    });
+  },
+};
+
+const scopedGroupsListSpy = fn();
+
+export const OnPremServiceAccountScope: Story = {
+  tags: ['env:stage', 'perm:org-admin', 'onprem-service-account-scope'],
+  decorators: [
+    function WithOnPremServiceAccounts(Story) {
+      const services = useAppServices();
+      return (
+        <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+          <Story />
+        </ServiceProvider>
+      );
+    },
+  ],
+  parameters: {
+    chrome: { environment: 'stage' },
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    routerInitialEntries: ['/user-access/groups?service_account=cost-mgmt-operator'],
+    msw: {
+      handlers: [
+        ...groupsHandlers(allGroupsWithDefaults, {
+          onList: (params: URLSearchParams) => {
+            if (params.get('admin_default') !== 'true' && params.get('platform_default') !== 'true') {
+              scopedGroupsListSpy({ serviceAccount: params.get('service_account'), name: params.get('name') });
+            }
+          },
+        }),
+        ...groupMembersHandlers(membersByGroupId),
+        ...groupRolesHandlers(rolesByGroupId),
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const location = () => canvas.getByTestId('router-location').textContent ?? '';
+    const expectScoped = async () =>
+      waitFor(() => {
+        expect(location()).toContain('service_account=cost-mgmt-operator');
+        expect(scopedGroupsListSpy).toHaveBeenLastCalledWith(expect.objectContaining({ serviceAccount: 'cost-mgmt-operator' }));
+      });
+
+    await step('List only the groups of the service account', async () => {
+      scopedGroupsListSpy.mockClear();
+      await canvas.findByText(mockGroups[0].name);
+      await expectScoped();
+    });
+
+    await step('Keep the scope while filtering and clearing by name', async () => {
+      const nameFilter = await canvas.findByPlaceholderText(/filter by name/i);
+      await userEvent.type(nameFilter, 'Test');
+      await waitFor(() => expect(scopedGroupsListSpy).toHaveBeenLastCalledWith({ serviceAccount: 'cost-mgmt-operator', name: 'Test' }));
+      await expectScoped();
+
+      await userEvent.click(await canvas.findByRole('button', { name: /clear (all )?filters/i }));
+      await waitFor(() => expect(scopedGroupsListSpy).toHaveBeenLastCalledWith({ serviceAccount: 'cost-mgmt-operator', name: null }));
+      await expectScoped();
+    });
+
+    await step('Keep the scope when opening Edit', async () => {
+      const groupRow = (await canvas.findByText(mockGroups[0].name)).closest('tr') as HTMLElement;
+      await userEvent.click(within(groupRow).getByLabelText(new RegExp(`${mockGroups[0].name} actions`, 'i')));
+      await userEvent.click(await within(document.body).findByRole('menuitem', { name: 'Edit' }));
+      await waitFor(() => {
+        expect(location()).toContain(`/groups/edit/${mockGroups[0].uuid}`);
+        expect(location()).toContain('service_account=cost-mgmt-operator');
+      });
+    });
+  },
+};
+
+export const OnPremLeaveServiceAccountScope: Story = {
+  ...OnPremServiceAccountScope,
+  // Match the /iam-prefixed link target with the same route so Groups stays mounted, as in the app.
+  parameters: { ...OnPremServiceAccountScope.parameters, routerPath: '*' },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const location = () => canvas.queryByTestId('router-location')?.textContent ?? '';
+
+    await step('Leave the scope through View all groups', async () => {
+      scopedGroupsListSpy.mockClear();
+      await userEvent.click(await canvas.findByRole('link', { name: 'View all groups' }));
+      await waitFor(() => expect(location()).not.toContain('service_account'));
+    });
+
+    await step('A later name filter keeps the list unscoped', async () => {
+      await userEvent.type(await canvas.findByPlaceholderText(/filter by name/i), 'Test');
+      await waitFor(() => expect(scopedGroupsListSpy).toHaveBeenLastCalledWith({ serviceAccount: null, name: 'Test' }));
+      expect(location()).not.toContain('service_account');
+    });
+  },
+};
+
 // Tests: non-selectable rows, no actions, "All" member count, members not expandable
 export const DefaultGroupsBehavior: Story = {
   tags: ['env:stage', 'perm:org-admin'],

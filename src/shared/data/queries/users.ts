@@ -58,8 +58,11 @@ export { type User } from '../api/users';
 /**
  * Users query result - unwrapped and typed.
  */
+type PrincipalType = 'user' | 'service-account' | 'all';
+
 export interface UsersQueryResult {
   users: Array<{
+    type?: Exclude<PrincipalType, 'all'>;
     username: string;
     email: string;
     first_name?: string;
@@ -88,6 +91,7 @@ export const usersKeys = {
 // ============================================================================
 
 export interface UseUsersQueryParams {
+  principalType?: PrincipalType;
   limit?: number;
   offset?: number;
   orderBy?: string;
@@ -118,6 +122,7 @@ export function useUsersQuery(params: UseUsersQueryParams = {}, options?: QueryO
         const orderByField = params.orderBy?.replace(/^-/, '') as ListPrincipalsParams['orderBy'];
 
         const response = await usersApi.listPrincipals({
+          type: params.principalType,
           limit: params.limit ?? 20,
           offset: params.offset ?? 0,
           orderBy: orderByField,
@@ -133,10 +138,11 @@ export function useUsersQuery(params: UseUsersQueryParams = {}, options?: QueryO
 
         // Transform API response to clean typed structure
         // Use type assertion for fields that might be in the response but not in the strict type
-        const users = (data?.data ?? []).map((principal) => {
+        const users = (data?.data ?? []).map<UsersQueryResult['users'][number]>((principal) => {
           const p = principal as (typeof data.data)[number];
           return {
             username: p.username,
+            ...(params.principalType && 'type' in p && (p.type === 'user' || p.type === 'service-account') ? { type: p.type } : {}),
             email: 'email' in p ? (p.email as string) : '',
             first_name: 'first_name' in p ? p.first_name : undefined,
             last_name: 'last_name' in p ? p.last_name : undefined,

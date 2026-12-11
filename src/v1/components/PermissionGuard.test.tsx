@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { IntlProvider } from 'react-intl';
-import { PermissionGuard } from './PermissionGuard';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { PermissionGuard, guard } from './PermissionGuard';
 
 vi.mock('../hooks/useAccessPermissions', () => ({
   useAccessPermissions: vi.fn(),
@@ -120,6 +121,46 @@ describe('PermissionGuard', () => {
         { orgAdmin: false, ready: true, userAccessAdministrator: false, entitlements: {} },
       );
       expect(screen.getByTestId('unauthorized-access')).toBeInTheDocument();
+    });
+  });
+
+  describe('nested service-account write routes', () => {
+    // Mirrors the group service-account add/remove routes in V1Routing.
+    const renderWriteRoute = (onPremServiceAccounts: boolean, userData: typeof defaultUserData) => {
+      mockUseUserData.mockReturnValue(userData);
+      return render(
+        <TestWrapper>
+          <MemoryRouter initialEntries={['/groups/g1/service-accounts/add-service-account']}>
+            <Routes>
+              <Route {...guard(['rbac:group:write'])}>
+                <Route {...guard([], { requireOrgAdmin: onPremServiceAccounts })}>
+                  <Route path="/groups/:groupId/service-accounts/add-service-account" element={<div data-testid="add-modal" />} />
+                </Route>
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </TestWrapper>,
+      );
+    };
+    const delegatedWriter = { ...defaultUserData, userAccessAdministrator: true };
+
+    it('denies a delegated group writer on-prem', () => {
+      mockUseAccessPermissions.mockReturnValue({ hasAccess: true, isLoading: false });
+      renderWriteRoute(true, delegatedWriter);
+      expect(screen.getByTestId('unauthorized-access')).toBeInTheDocument();
+      expect(screen.queryByTestId('add-modal')).not.toBeInTheDocument();
+    });
+
+    it('allows an org admin on-prem', () => {
+      mockUseAccessPermissions.mockReturnValue({ hasAccess: true, isLoading: false });
+      renderWriteRoute(true, { ...defaultUserData, orgAdmin: true });
+      expect(screen.getByTestId('add-modal')).toBeInTheDocument();
+    });
+
+    it('keeps delegated group writers in SaaS', () => {
+      mockUseAccessPermissions.mockReturnValue({ hasAccess: true, isLoading: false });
+      renderWriteRoute(false, delegatedWriter);
+      expect(screen.getByTestId('add-modal')).toBeInTheDocument();
     });
   });
 });

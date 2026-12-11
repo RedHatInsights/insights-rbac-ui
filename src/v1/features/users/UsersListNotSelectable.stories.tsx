@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectLoadingVisible } from '../../../test-utils/interactionHelpers';
 import { findSortButton } from '../../../test-utils/tableHelpers';
 import UsersListNotSelectable from './UsersListNotSelectable';
+import { ServiceProvider, useAppServices } from '../../../shared/contexts/ServiceContext';
 import { usersHandlers, usersLoadingHandlers } from '../../../shared/data/mocks/users.handlers';
 import { accountManagementHandlers } from '../../../shared/data/mocks/accountManagement.handlers';
 import { createResettableMap } from '../../../shared/data/mocks/db';
@@ -143,6 +144,111 @@ The stories below test both the bug scenario and expected behavior after fix.
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const OnPremDefaultIncludesServiceAccounts: Story = {
+  tags: ['perm:org-admin', 'onprem-users-default-type'],
+  args: defaultArgs,
+  decorators: [
+    function WithOnPremServiceAccounts(Story) {
+      const services = useAppServices();
+      return (
+        <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+          <Story />
+        </ServiceProvider>
+      );
+    },
+  ],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [
+        ...usersHandlers([
+          { ...FIRST_USER, type: 'user' },
+          { username: 'cost-mgmt-operator', email: '', type: 'service-account', is_active: true },
+        ] as unknown as Parameters<typeof usersHandlers>[0]),
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const human = () => canvas.queryByRole('row', { name: /john.doe/ });
+    const reporter = () => canvas.queryByRole('row', { name: /cost-mgmt-operator/ });
+
+    await step('Show both types by default', async () => {
+      await waitFor(() => {
+        expect(human()).toBeVisible();
+        expect(reporter()).toBeVisible();
+      });
+    });
+
+    await step('Select Service accounts to narrow the list', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Filter by type...' }));
+      await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole('checkbox', { name: 'Service accounts', exact: true }));
+      await waitFor(() => {
+        expect(human()).not.toBeInTheDocument();
+        expect(reporter()).toBeVisible();
+      });
+    });
+
+    await step('Clear Type to restore both types', async () => {
+      await userEvent.click(canvas.getByRole('columnheader', { name: 'Type', exact: true }));
+      await userEvent.click(await canvas.findByRole('button', { name: 'Close Service accounts' }));
+      await waitFor(() => {
+        expect(human()).toBeVisible();
+        expect(reporter()).toBeVisible();
+      });
+    });
+  },
+};
+
+export const OnPremServiceAccountTypeFromUrl: Story = {
+  tags: ['perm:org-admin', 'onprem-users-type-url'],
+  args: defaultArgs,
+  decorators: [
+    function WithOnPremServiceAccounts(Story) {
+      const services = useAppServices();
+      return (
+        <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+          <Story />
+        </ServiceProvider>
+      );
+    },
+  ],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    routerInitialEntries: ['/user-access/users?type=service-account'],
+    msw: {
+      handlers: [
+        ...usersHandlers([
+          { ...FIRST_USER, type: 'user' },
+          { username: 'cost-mgmt-operator', email: '', type: 'service-account', is_active: true },
+        ] as unknown as Parameters<typeof usersHandlers>[0]),
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Restore the Service accounts type from the URL', async () => {
+      await waitFor(() => {
+        expect(canvas.queryByRole('row', { name: /cost-mgmt-operator/ })).toBeVisible();
+        expect(canvas.queryByRole('row', { name: /john.doe/ })).not.toBeInTheDocument();
+      });
+      expect(canvas.getByRole('button', { name: 'Close Service accounts' })).toBeInTheDocument();
+    });
+
+    await step('Open the groups of the service account', async () => {
+      await userEvent.click(within(canvas.getByRole('row', { name: /cost-mgmt-operator/ })).getByRole('link', { name: 'cost-mgmt-operator' }));
+      await waitFor(() => {
+        const location = canvas.queryByTestId('router-location')?.textContent ?? '';
+        expect(location).toContain('/groups');
+        expect(location).toContain('service_account=cost-mgmt-operator');
+      });
+    });
+  },
+};
 
 export const AdminUserWithUsers: Story = {
   tags: ['autodocs', 'perm:org-admin'],

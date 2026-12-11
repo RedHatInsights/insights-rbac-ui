@@ -6,6 +6,7 @@ import { Content } from '@patternfly/react-core/dist/dynamic/components/Content'
 
 import CheckIcon from '@patternfly/react-icons/dist/js/icons/check-icon';
 import CloseIcon from '@patternfly/react-icons/dist/js/icons/close-icon';
+import { useAppServices } from '../../../../shared/contexts/ServiceContext';
 import { useGroupMembersQuery } from '../../../../shared/data/queries/groups';
 import messages from '../../../../Messages';
 import type { Group } from '../types';
@@ -21,8 +22,8 @@ interface GroupsMembersTableProps {
 export const GroupsMembersTable: React.FC<GroupsMembersTableProps> = ({ group }) => {
   const intl = useIntl();
 
-  // Fetch members via React Query
-  const { data, isLoading } = useGroupMembersQuery(group.uuid, { limit: 100 });
+  const { onPremServiceAccounts } = useAppServices();
+  const { data, isLoading } = useGroupMembersQuery(group.uuid, { limit: 100, principalType: onPremServiceAccounts ? 'all' : 'user' });
   const members = data?.members ?? [];
 
   const compoundMembersCells = [
@@ -32,6 +33,7 @@ export const GroupsMembersTable: React.FC<GroupsMembersTableProps> = ({ group })
     intl.formatMessage(messages.username),
     intl.formatMessage(messages.email),
     intl.formatMessage(messages.status),
+    ...(onPremServiceAccounts ? [intl.formatMessage(messages.onPremPrincipalType)] : []),
   ];
 
   if (isLoading) {
@@ -63,20 +65,29 @@ export const GroupsMembersTable: React.FC<GroupsMembersTableProps> = ({ group })
           members.map((member, index) => (
             <Tr key={`${group.uuid}-member-${member.username || member.email || index}`}>
               <Td dataLabel={compoundMembersCells[0]}>
-                <Content>
-                  {member?.is_org_admin ? (
-                    <CheckIcon key="yes-icon" className="pf-v6-u-mx-sm" />
-                  ) : (
-                    <CloseIcon key="no-icon" className="pf-v6-u-mx-sm" />
-                  )}
-                  {intl.formatMessage(member?.is_org_admin ? messages.yes : messages.no)}
-                </Content>
+                {member.type === 'service-account' ? (
+                  '—'
+                ) : (
+                  <Content>
+                    {member.is_org_admin ? (
+                      <CheckIcon key="yes-icon" className="pf-v6-u-mx-sm" />
+                    ) : (
+                      <CloseIcon key="no-icon" className="pf-v6-u-mx-sm" />
+                    )}
+                    {intl.formatMessage(member.is_org_admin ? messages.yes : messages.no)}
+                  </Content>
+                )}
               </Td>
               <Td dataLabel={compoundMembersCells[1]}>{member.first_name}</Td>
               <Td dataLabel={compoundMembersCells[2]}>{member.last_name}</Td>
               <Td dataLabel={compoundMembersCells[3]}>{member.username}</Td>
               <Td dataLabel={compoundMembersCells[4]}>{member.email}</Td>
-              <Td dataLabel={compoundMembersCells[5]}>{member.is_active ? 'Active' : 'Inactive'}</Td>
+              <Td dataLabel={compoundMembersCells[5]}>{member.is_active === undefined ? '—' : member.is_active ? 'Active' : 'Inactive'}</Td>
+              {onPremServiceAccounts && (
+                <Td dataLabel={compoundMembersCells[6]}>
+                  {intl.formatMessage(member.type === 'service-account' ? messages.serviceAccount : messages.userCapitalized)}
+                </Td>
+              )}
             </Tr>
           ))
         ) : (

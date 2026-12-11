@@ -11,6 +11,11 @@ export interface UsersHandlerOptions {
   onChangeStatus?: (body: { users: Array<{ username: string; is_active: boolean }> }) => void;
 }
 
+/** Principals without a `type` are users; on-prem service-account principals carry `type: 'service-account'`. */
+export function principalTypeOf(principal: Principal): 'user' | 'service-account' {
+  return 'type' in principal && principal.type === 'service-account' ? 'service-account' : 'user';
+}
+
 export function createUsersHandlers(collection: MockCollection<Principal>, options: UsersHandlerOptions = {}) {
   const networkDelay = options.networkDelay ?? MOCK_DELAY;
 
@@ -38,6 +43,12 @@ export function createUsersHandlers(collection: MockCollection<Principal>, optio
         users = users.filter((u) => u.is_active ?? true);
       } else if (statusFilter === 'disabled') {
         users = users.filter((u) => !(u.is_active ?? true));
+      }
+
+      // On-prem RBAC lists users by default; `type=all` adds service-account principals.
+      const principalType = url.searchParams.get('type') || 'user';
+      if (principalType !== 'all') {
+        users = users.filter((u) => principalTypeOf(u) === principalType);
       }
 
       const sortOrder = url.searchParams.get('sort_order') || 'asc';

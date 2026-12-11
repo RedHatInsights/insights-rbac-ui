@@ -7,7 +7,8 @@ import DateFormat from '@redhat-cloud-services/frontend-components/DateFormat';
 
 import { TableView, useTableState } from '@redhat-cloud-services/frontend-components/TableView';
 import type { CellRendererMap, ColumnConfigMap } from '@redhat-cloud-services/frontend-components/TableView';
-import { useServiceAccountsQuery } from '../../../../../../shared/data/queries/serviceAccounts';
+import { useOnPremServiceAccountsQuery, useServiceAccountsQuery } from '../../../../../../shared/data/queries/serviceAccounts';
+import { useAppServices } from '../../../../../../shared/contexts/ServiceContext';
 import type { ServiceAccount as ApiServiceAccount } from '../../../../../../shared/data/api/serviceAccounts';
 import { getDateFormat } from '../../../../../../shared/helpers/stringUtilities';
 import messages from '../../../../../../Messages';
@@ -61,8 +62,12 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
   const page = Math.floor(tableState.apiParams.offset / tableState.apiParams.limit) + 1;
   const perPage = tableState.apiParams.limit;
 
-  // Fetch service accounts via React Query
-  const { data: serviceAccountsData, isLoading, error } = useServiceAccountsQuery({ page, perPage });
+  // Fetch service accounts via React Query: SSO in SaaS, Mini on-prem
+  const { onPremServiceAccounts } = useAppServices();
+  const saasQuery = useServiceAccountsQuery({ page, perPage }, { enabled: !onPremServiceAccounts });
+  const onPremQuery = useOnPremServiceAccountsQuery({ page, perPage }, { enabled: !!onPremServiceAccounts });
+  const serviceAccountsData = onPremServiceAccounts ? onPremQuery.data?.data : saasQuery.data;
+  const { isLoading, error } = onPremServiceAccounts ? onPremQuery : saasQuery;
 
   // Map API response to add uuid field for row identification
   const serviceAccounts: ServiceAccount[] = useMemo(() => {
@@ -72,8 +77,12 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
     }));
   }, [serviceAccountsData]);
 
-  // Service accounts API doesn't return total count, estimate based on whether we have a full page
-  const totalCount = serviceAccounts.length === perPage ? (page + 1) * perPage : (page - 1) * perPage + serviceAccounts.length;
+  // Mini returns the total; the SSO API does not, so estimate from a full page there
+  const totalCount = onPremServiceAccounts
+    ? (onPremQuery.data?.count ?? 0)
+    : serviceAccounts.length === perPage
+      ? (page + 1) * perPage
+      : (page - 1) * perPage + serviceAccounts.length;
 
   // Propagate selection changes to parent
   useEffect(() => {
