@@ -1,7 +1,7 @@
 import { useServiceAccessTokens } from '../../../../../capabilities/useServiceAccountsFlag';
 import useUserData from '../../../../hooks/useUserData';
 import React, { Fragment, Suspense, useCallback, useEffect, useMemo } from 'react';
-import { Outlet, createSearchParams, useParams } from 'react-router-dom';
+import { Navigate, Outlet, createSearchParams, useLocation, useParams } from 'react-router-dom';
 import { useIntl } from 'react-intl';
 
 import { Alert } from '@patternfly/react-core/dist/dynamic/components/Alert';
@@ -19,6 +19,7 @@ import { useGroupQuery, useGroupServiceAccountsQuery, useGroupsQuery } from '../
 
 import { DEFAULT_ACCESS_GROUP_ID } from '../../../../../shared/utilities/constants';
 import useAppNavigate from '../../../../../shared/hooks/useAppNavigate';
+import { useAppLink } from '../../../../../shared/hooks/useAppLink';
 import messages from '../../../../../Messages';
 import pathnames from '../../../../utilities/pathnames';
 import type { GroupServiceAccountsProps, ServiceAccount } from './types';
@@ -102,7 +103,17 @@ export const GroupServiceAccounts: React.FC<GroupServiceAccountsProps> = (props)
   // Permission flag for modifying service accounts (non-default groups with permissions)
   // On-prem, Mini's bootstrap group (the only other system group) carries the
   // reporting service accounts; bootstrap manages it, so it stays read-only.
-  const canModifyServiceAccounts = hasPermissions && !isAdminDefault && !isPlatformDefault && !(onPremServiceAccounts && isSystemGroup);
+  const membershipReadOnly = !!onPremServiceAccounts && isSystemGroup;
+  const canModifyServiceAccounts = hasPermissions && !isAdminDefault && !isPlatformDefault && !membershipReadOnly;
+
+  // The add and remove dialogs are also reachable by URL; keep them closed until
+  // the group is known, and send the bootstrap group back to the tab.
+  const { pathname } = useLocation();
+  const toAppLink = useAppLink();
+  const isMembershipWriteRoute =
+    pathname.endsWith(`/${pathnames['group-add-service-account'].path}`) ||
+    pathname.endsWith(`/${pathnames['group-service-accounts-remove-group'].path}`);
+  const blockMembershipWrite = isMembershipWriteRoute && !!onPremServiceAccounts && (!groupData || membershipReadOnly);
 
   // Enable selection when user can modify
   const selectable = canModifyServiceAccounts;
@@ -256,33 +267,36 @@ export const GroupServiceAccounts: React.FC<GroupServiceAccountsProps> = (props)
         />
       </Section>
 
+      {blockMembershipWrite && membershipReadOnly && <Navigate to={toAppLink(pathnames['group-detail-service-accounts'].link(groupId!))} replace />}
       <Suspense fallback={<div>Loading...</div>}>
-        <Outlet
-          context={{
-            [pathnames['group-service-accounts-edit-group'].path]: {
-              group,
-              cancelRoute: pathnames['group-detail-service-accounts'].link(groupId!),
-              submitRoute: pathnames['group-detail-service-accounts'].link(groupId!),
-            },
-            [pathnames['group-service-accounts-remove-group'].path]: {
-              postMethod: () => {
-                navigate(pathnames['group-detail-service-accounts'].link(groupId!));
-                // Note: With React Query, cache invalidation happens automatically
+        {!blockMembershipWrite && (
+          <Outlet
+            context={{
+              [pathnames['group-service-accounts-edit-group'].path]: {
+                group,
+                cancelRoute: pathnames['group-detail-service-accounts'].link(groupId!),
+                submitRoute: pathnames['group-detail-service-accounts'].link(groupId!),
               },
-            },
-            [pathnames['group-add-service-account'].path]: {
-              isDefault: isPlatformDefault || isAdminDefault,
-              isChanged: isChanged,
-              onDefaultGroupChanged: props.onDefaultGroupChanged,
-              fetchUuid: systemGroupUuid,
-              groupName: group?.name,
-              postMethod: () => {
-                navigate(pathnames['group-detail-service-accounts'].link(groupId!));
-                // Note: With React Query, cache invalidation happens automatically
+              [pathnames['group-service-accounts-remove-group'].path]: {
+                postMethod: () => {
+                  navigate(pathnames['group-detail-service-accounts'].link(groupId!));
+                  // Note: With React Query, cache invalidation happens automatically
+                },
               },
-            },
-          }}
-        />
+              [pathnames['group-add-service-account'].path]: {
+                isDefault: isPlatformDefault || isAdminDefault,
+                isChanged: isChanged,
+                onDefaultGroupChanged: props.onDefaultGroupChanged,
+                fetchUuid: systemGroupUuid,
+                groupName: group?.name,
+                postMethod: () => {
+                  navigate(pathnames['group-detail-service-accounts'].link(groupId!));
+                  // Note: With React Query, cache invalidation happens automatically
+                },
+              },
+            }}
+          />
+        )}
       </Suspense>
     </Fragment>
   );
