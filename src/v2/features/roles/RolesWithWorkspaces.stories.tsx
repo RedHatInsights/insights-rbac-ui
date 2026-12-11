@@ -2,7 +2,14 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BrowserRouter } from 'react-router-dom';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { expectLoadingVisible, queryAlert, queryByOuiaId, queryDrawerPanel, queryEmptyState } from '../../../test-utils/interactionHelpers';
+import {
+  expectLoadingVisible,
+  queryAlert,
+  queryByOuiaId,
+  queryDrawerPanel,
+  queryEmptyState,
+  rowHasSelectionCheckbox,
+} from '../../../test-utils/interactionHelpers';
 
 import { RolesPage } from './RolesWithWorkspaces';
 import { DEFAULT_V2_ROLES, V2_ROLE_RHEL_DEVOPS } from '../../data/mocks/seed';
@@ -57,6 +64,11 @@ export default meta;
 type Story = StoryObj<typeof RolesPage>;
 
 const TARGET_CUSTOM_ROLE = V2_ROLE_RHEL_DEVOPS;
+
+/** Tenant-owned roles — editable/deletable when the user has tenant `rbac_roles_write`. */
+const CUSTOM_ROLES = DEFAULT_V2_ROLES.filter((role) => role.org_id != null);
+/** Seeded/platform roles — `org_id` is null, never editable or deletable. */
+const SYSTEM_ROLES = DEFAULT_V2_ROLES.filter((role) => role.org_id == null);
 
 // =============================================================================
 // STORIES
@@ -176,6 +188,37 @@ export const KebabActionsForCustomRole: Story = {
       const deleteItem = await within(document.body).findByRole('menuitem', { name: /delete/i });
       await expect(editItem).toBeInTheDocument();
       await expect(deleteItem).toBeInTheDocument();
+    });
+  },
+};
+
+/**
+ * Regression guard for RHCLOUD-49526.
+ *
+ * Row controls must be driven by the tenant-scoped `rbac_roles_write` check plus
+ * the role's `org_id`, never by a per-role Kessel check (which can never succeed —
+ * see `hooks/useRolePermissions.ts`). With tenant write granted, every custom role
+ * (`org_id` set) gets a checkbox and kebab, and every system role (`org_id` null)
+ * gets neither.
+ */
+export const RowControlsFollowRoleOwnership: Story = {
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Custom roles expose a kebab menu and a selection checkbox', async () => {
+      await canvas.findByRole('grid');
+
+      for (const role of CUSTOM_ROLES) {
+        await expect(canvas.findByRole('button', { name: new RegExp(`Actions for role ${role.name}`, 'i') })).resolves.toBeInTheDocument();
+        await expect(rowHasSelectionCheckbox(canvas, role.name!)).resolves.toBe(true);
+      }
+    });
+
+    await step('System roles expose neither control', async () => {
+      for (const role of SYSTEM_ROLES) {
+        await expect(canvas.queryByRole('button', { name: new RegExp(`Actions for role ${role.name}`, 'i') })).not.toBeInTheDocument();
+        await expect(rowHasSelectionCheckbox(canvas, role.name!)).resolves.toBe(false);
+      }
     });
   },
 };
