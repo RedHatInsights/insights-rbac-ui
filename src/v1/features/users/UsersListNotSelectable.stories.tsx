@@ -202,6 +202,54 @@ export const OnPremDefaultIncludesServiceAccounts: Story = {
   },
 };
 
+export const OnPremServiceAccountTypeFromUrl: Story = {
+  tags: ['perm:org-admin', 'onprem-users-type-url'],
+  args: defaultArgs,
+  decorators: [
+    function WithOnPremServiceAccounts(Story) {
+      const services = useAppServices();
+      return (
+        <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+          <Story />
+        </ServiceProvider>
+      );
+    },
+  ],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    routerInitialEntries: ['/user-access/users?type=service-account'],
+    msw: {
+      handlers: [
+        ...usersHandlers([
+          { ...FIRST_USER, type: 'user' },
+          { username: 'cost-mgmt-operator', email: '', type: 'service-account', is_active: true },
+        ] as unknown as Parameters<typeof usersHandlers>[0]),
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Restore the Service accounts type from the URL', async () => {
+      await waitFor(() => {
+        expect(canvas.queryByRole('row', { name: /cost-mgmt-operator/ })).toBeVisible();
+        expect(canvas.queryByRole('row', { name: /john.doe/ })).not.toBeInTheDocument();
+      });
+      expect(canvas.getByRole('button', { name: 'Close Service accounts' })).toBeInTheDocument();
+    });
+
+    await step('Open the groups of the service account', async () => {
+      await userEvent.click(within(canvas.getByRole('row', { name: /cost-mgmt-operator/ })).getByRole('link', { name: 'cost-mgmt-operator' }));
+      await waitFor(() => {
+        const location = canvas.queryByTestId('router-location')?.textContent ?? '';
+        expect(location).toContain('/groups');
+        expect(location).toContain('service_account=cost-mgmt-operator');
+      });
+    });
+  },
+};
+
 export const AdminUserWithUsers: Story = {
   tags: ['autodocs', 'perm:org-admin'],
   args: defaultArgs,

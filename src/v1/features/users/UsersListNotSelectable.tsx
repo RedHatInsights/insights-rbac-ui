@@ -91,12 +91,14 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
     initialPerPage: 20,
     perPageOptions: [10, 20, 50, 100],
     initialSort: { column: 'username', direction: 'asc' },
-    initialFilters: { status: ['Active'] },
+    // An array initial value makes a single restored ?type= value parse as an array.
+    initialFilters: onPremServiceAccounts ? { status: ['Active'], type: [] } : { status: ['Active'] },
     syncWithUrl: usesMetaInURL,
   });
 
   const typeFilter = tableState.filters.type;
-  const selectedType = Array.isArray(typeFilter) && typeFilter.length === 1 ? typeFilter[0] : undefined;
+  const typeValues = Array.isArray(typeFilter) ? typeFilter : typeFilter ? [typeFilter] : [];
+  const selectedType = typeValues.length === 1 ? typeValues[0] : undefined;
   const principalType: UseUsersQueryParams['principalType'] = !onPremServiceAccounts
     ? undefined
     : selectedType === 'user' || selectedType === 'service-account'
@@ -447,4 +449,5 @@ const UsersListNotSelectable: React.FC<UsersListNotSelectableProps> = ({ userLin
   );
 };
 
+export { UsersListNotSelectable };
 export default UsersListNotSelectable;

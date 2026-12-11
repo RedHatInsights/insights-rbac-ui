@@ -100,7 +100,9 @@ export const GroupServiceAccounts: React.FC<GroupServiceAccountsProps> = (props)
   const totalCount = serviceAccountsData?.meta?.count ?? 0;
 
   // Permission flag for modifying service accounts (non-default groups with permissions)
-  const canModifyServiceAccounts = hasPermissions && !isAdminDefault && !isPlatformDefault;
+  // On-prem, Mini's bootstrap group (the only other system group) carries the
+  // reporting service accounts; bootstrap manages it, so it stays read-only.
+  const canModifyServiceAccounts = hasPermissions && !isAdminDefault && !isPlatformDefault && !(onPremServiceAccounts && isSystemGroup);
 
   // Enable selection when user can modify
   const selectable = canModifyServiceAccounts;

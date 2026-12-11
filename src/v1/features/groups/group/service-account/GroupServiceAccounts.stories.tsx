@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { clearAndType, getSkeletonCount, queryById } from '../../../../../test-utils/interactionHelpers';
 import { GroupServiceAccounts } from './GroupServiceAccounts';
+import { ServiceProvider, useAppServices } from '../../../../../shared/contexts/ServiceContext';
 import { groupsHandlers } from '../../../../../shared/data/mocks/groups.handlers';
 import { groupMembersErrorHandlers, groupMembersHandlers, groupMembersLoadingHandlers } from '../../../../../shared/data/mocks/groupMembers.handlers';
 import type { ServiceAccount } from '../../../../../shared/data/mocks/db';
@@ -705,5 +706,63 @@ export const ServiceAccountApiError: Story = {
   parameters: { msw: { handlers: [...groupsHandlers([testGroup]), ...groupMembersErrorHandlers(500)] } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).findByText('Unable to load data')).resolves.toBeVisible();
+  },
+};
+
+function WithOnPremServiceAccounts(Story: React.ComponentType) {
+  const services = useAppServices();
+  return (
+    <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+      <Story />
+    </ServiceProvider>
+  );
+}
+
+const onPremReporter: ServiceAccount = {
+  username: 'cost-mgmt-operator',
+  type: 'service-account' as const,
+  name: 'cost-mgmt-operator',
+  clientId: 'cost-mgmt-operator',
+  owner: '',
+  time_created: 1642464000,
+  description: '',
+};
+
+export const OnPremEditableGroup: Story = {
+  tags: ['perm:org-admin', 'onprem-group-service-accounts'],
+  decorators: [WithOnPremServiceAccounts],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [...groupsHandlers([testGroup]), ...groupMembersHandlers({}, { 'test-group-id': [onPremReporter] })],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.findByRole('row', { name: /cost-mgmt-operator/ })).resolves.toBeInTheDocument();
+    await expect(canvas.findByRole('button', { name: /add service account/i })).resolves.toBeEnabled();
+  },
+};
+
+export const OnPremBootstrapGroupReadOnly: Story = {
+  tags: ['perm:org-admin', 'onprem-group-service-accounts'],
+  decorators: [WithOnPremServiceAccounts],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [
+        ...groupsHandlers([{ ...testGroup, name: 'Cost Management reporting service accounts', system: true }]),
+        ...groupMembersHandlers({}, { 'test-group-id': [onPremReporter] }),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const reporterRow = await canvas.findByRole('row', { name: /cost-mgmt-operator/ });
+    expect(within(reporterRow).queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(within(reporterRow).queryByRole('button', { name: /actions/i })).not.toBeInTheDocument();
+    expect(canvas.queryByRole('button', { name: /add service account/i })).not.toBeInTheDocument();
   },
 };
