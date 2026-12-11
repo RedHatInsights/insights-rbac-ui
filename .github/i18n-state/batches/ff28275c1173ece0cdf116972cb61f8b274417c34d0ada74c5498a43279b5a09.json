@@ -186,7 +186,7 @@
     {
       "uid": "SbUvplo162j4myiExGuRQ3",
       "innerId": "72",
-      "status": "ACCEPTED",
+      "status": "COMPLETED",
       "providers": [
         {
           "type": "USER",
