@@ -886,6 +886,11 @@ export default defineMessages({
     description: 'Time created column label',
     defaultMessage: 'Time created',
   },
+  expiration: {
+    id: 'expiration',
+    description: 'Service access token expiration column label',
+    defaultMessage: 'Expiration',
+  },
   lastModified: {
     id: 'lastModified',
     description: 'Last modified column label',
