@@ -1,6 +1,6 @@
 import { useServiceAccessTokens } from '../../../../../../capabilities/useServiceAccountsFlag';
 import { ServiceAccountName } from '../../../../../../shared/components/service-account-name/ServiceAccountName';
-import { getServiceAccountIdentifier } from '../../../../../../shared/utilities/serviceAccount';
+import { formatServiceAccountExpirationDate, getServiceAccountIdentifier } from '../../../../../../shared/utilities/serviceAccount';
 import React, { Fragment, useEffect, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import DateFormat from '@redhat-cloud-services/frontend-components/DateFormat';
@@ -26,11 +26,13 @@ interface ServiceAccountsListProps {
 }
 
 // Column definitions
-const columns = ['name', 'description', 'clientId', 'owner', 'timeCreated'] as const;
+const baseColumns = ['name', 'description', 'clientId', 'owner', 'timeCreated'] as const;
+const satColumns = [...baseColumns, 'expiration'] as const;
 
 export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListProps> = ({ initialSelectedServiceAccounts, onSelect }) => {
   const intl = useIntl();
   const satEnabled = useServiceAccessTokens();
+  const columns = satEnabled ? satColumns : baseColumns;
 
   // Column configuration
   const columnConfig: ColumnConfigMap<typeof columns> = useMemo(
@@ -40,6 +42,7 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
       clientId: { label: intl.formatMessage(satEnabled ? messages.clientIdOrUsername : messages.clientId) },
       owner: { label: intl.formatMessage(messages.owner) },
       timeCreated: { label: intl.formatMessage(messages.timeCreated) },
+      expiration: { label: intl.formatMessage(messages.expiration) },
     }),
     [intl, satEnabled],
   );
@@ -84,9 +87,18 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
       description: (sa) => sa.description || '—',
       clientId: (sa) => getServiceAccountIdentifier(sa.clientId, sa.type, satEnabled),
       owner: (sa) => sa.createdBy,
-      timeCreated: (sa) => (sa.createdAt ? <DateFormat date={sa.createdAt} type={getDateFormat(String(sa.createdAt))} /> : '—'),
+      timeCreated: (sa) => {
+        if (sa.createdAt == null) return '—';
+        // createdAt is already in milliseconds (normalized in API layer)
+        const dateStr = new Date(sa.createdAt).toISOString();
+        return <DateFormat date={dateStr} type={getDateFormat(dateStr)} />;
+      },
+      expiration: (sa) => {
+        if (sa.type !== 'service_access_token' || sa.expiresAt == null) return '—';
+        return formatServiceAccountExpirationDate(sa.expiresAt, intl.locale);
+      },
     }),
-    [satEnabled],
+    [satEnabled, intl.locale],
   );
 
   const ouiaId = 'group-add-service-accounts';

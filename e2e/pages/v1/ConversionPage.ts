@@ -16,8 +16,10 @@
  */
 
 import { type Locator, type Page, expect } from '@playwright/test';
-import { iamUrl, setupPage, v1, v2 } from '../../utils';
+import { type FlagCapture, expectFlagEnabled, iamUrl, setupPage, v1, v2 } from '../../utils';
 import { E2E_TIMEOUTS } from '../../utils/timeouts';
+
+export { captureFeatureFlags } from '../../utils';
 
 const V1_OVERVIEW_URL = iamUrl(v1.overview.link());
 const V2_OVERVIEW_URL = iamUrl(v2.overview.link());
@@ -55,33 +57,6 @@ export async function blockOptInWrite(page: Page): Promise<void> {
   });
 }
 
-type UnleashToggle = { name: string; enabled: boolean };
-
-/**
- * Captures the toggles Chrome itself fetched from Unleash.
- *
- * Must be called BEFORE navigating. Reading the proxy directly with `page.request` does not
- * work — it answers 401, because the endpoint wants the bearer token and `x-unleash-auth`
- * header that the shell attaches. Observing the shell's own response is both the only thing
- * that works and the more faithful check: it is literally what the application saw.
- */
-export function captureFeatureFlags(page: Page): () => UnleashToggle[] | null {
-  let toggles: UnleashToggle[] | null = null;
-
-  page.on('response', async (response) => {
-    if (!response.url().includes('/api/featureflags/v0') || response.request().method() !== 'GET') return;
-
-    try {
-      const body = (await response.json()) as { toggles?: UnleashToggle[] };
-      if (body?.toggles) toggles = body.toggles;
-    } catch {
-      // Not every response on this path carries a JSON body; keep whatever we already have.
-    }
-  });
-
-  return () => toggles;
-}
-
 /**
  * Asserts the conversion flag is actually enabled in Unleash for this org.
  *
@@ -89,19 +64,8 @@ export function captureFeatureFlags(page: Page): () => UnleashToggle[] | null {
  * states that look identical in the browser. A missing toggle means the key does not exist
  * in Unleash at all; a present-but-disabled toggle means the environment is not set up.
  */
-export function expectConversionFlagEnabled(toggles: UnleashToggle[] | null): void {
-  expect(toggles, 'Never observed a feature-flag response from Chrome. The page may not have loaded.').not.toBeNull();
-
-  const toggle = toggles?.find((t) => t.name === CONVERSION_FLAG);
-
-  expect(
-    toggle,
-    `"${CONVERSION_FLAG}" does not exist in Unleash for this org. ` +
-      `If the application requests a name Unleash does not have, the flag library returns false ` +
-      `and the banner silently never renders — check src/capabilities/useConversionOptIn.ts.`,
-  ).toBeDefined();
-
-  expect(toggle?.enabled, `"${CONVERSION_FLAG}" exists in Unleash but is DISABLED for this org, so the banner cannot render.`).toBe(true);
+export async function expectConversionFlagEnabled(getCapture: () => FlagCapture): Promise<void> {
+  await expectFlagEnabled(getCapture, CONVERSION_FLAG, 'src/capabilities/useConversionOptIn.ts');
 }
 
 export class ConversionPage {

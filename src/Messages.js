@@ -886,6 +886,11 @@ export default defineMessages({
     description: 'Time created column label',
     defaultMessage: 'Time created',
   },
+  expiration: {
+    id: 'expiration',
+    description: 'Service access token expiration column label',
+    defaultMessage: 'Expiration',
+  },
   lastModified: {
     id: 'lastModified',
     description: 'Last modified column label',
@@ -4136,5 +4141,20 @@ export default defineMessages({
     id: 'conversionWizardFailedDetailGeneric',
     description: 'Conversion failure detail shown for any other error response',
     defaultMessage: 'An error occurred while converting to workspace-based access management. Please try again.',
+  },
+  userExportBannerTitle: {
+    id: 'userExportBannerTitle',
+    description: 'Title for the temporary user export banner on Users pages',
+    defaultMessage: 'Need to export your user list?',
+  },
+  userExportBannerBody: {
+    id: 'userExportBannerBody',
+    description: 'Body text for the temporary user export banner with link to legacy user list',
+    defaultMessage: '{link} to download it. Export is planned for this page in early 2027, before the legacy page retires.',
+  },
+  userExportBannerLink: {
+    id: 'userExportBannerLink',
+    description: 'Link text for the legacy user list in the user export banner',
+    defaultMessage: 'Open the legacy user list',
   },
 });

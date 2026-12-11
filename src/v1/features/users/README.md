@@ -10,6 +10,7 @@ User management in the v1 User Access model. Lists organization principals and p
 - `invite-users/` — modal for inviting new users via email
 - `components/` — shared presentational components (user rows, status badges)
 - `EditUserEmailModal.tsx` — dialog for correcting an existing user's email address from the user details view (`User.tsx`)
+- **User export banner** (`UserExportBanner` from `src/shared/components/`) — temporary informational banner directing org admins to the legacy user list for CSV export. Visible only to org admins and hidden in ITLess / FedRAMP environments (the legacy portal is unavailable there). Remove this sub-feature once export is available on the console Users page.
 
 ## Data
 
