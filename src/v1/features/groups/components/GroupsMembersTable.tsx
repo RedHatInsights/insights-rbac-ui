@@ -82,7 +82,7 @@ export const GroupsMembersTable: React.FC<GroupsMembersTableProps> = ({ group })
               <Td dataLabel={compoundMembersCells[2]}>{member.last_name}</Td>
               <Td dataLabel={compoundMembersCells[3]}>{member.username}</Td>
               <Td dataLabel={compoundMembersCells[4]}>{member.email}</Td>
-              <Td dataLabel={compoundMembersCells[5]}>{member.is_active ? 'Active' : 'Inactive'}</Td>
+              <Td dataLabel={compoundMembersCells[5]}>{member.is_active === undefined ? '—' : member.is_active ? 'Active' : 'Inactive'}</Td>
               {onPremServiceAccounts && (
                 <Td dataLabel={compoundMembersCells[6]}>
                   {intl.formatMessage(member.type === 'service-account' ? messages.serviceAccount : messages.userCapitalized)}

@@ -942,6 +942,8 @@ export function useAddServiceAccountsToGroupMutation(options?: MutationOptions) 
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: groupsKeys.serviceAccounts(variables.groupId) });
+      // On-prem, the expanded Members row lists service accounts too.
+      queryClient.invalidateQueries({ queryKey: groupsKeys.members(variables.groupId) });
       queryClient.invalidateQueries({ queryKey: groupsKeys.lists() });
       const multiple = variables.serviceAccounts.length > 1;
       notify(
@@ -996,6 +998,8 @@ export function useRemoveServiceAccountsFromGroupMutation(options?: MutationOpti
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: groupsKeys.serviceAccounts(variables.groupId) });
+      // On-prem, the expanded Members row lists service accounts too.
+      queryClient.invalidateQueries({ queryKey: groupsKeys.members(variables.groupId) });
       queryClient.invalidateQueries({ queryKey: groupsKeys.lists() });
       const multiple = variables.serviceAccounts.length > 1;
       notify(

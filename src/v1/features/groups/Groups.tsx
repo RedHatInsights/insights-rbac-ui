@@ -85,6 +85,23 @@ export const Groups: React.FC = () => {
     syncWithUrl: true,
   });
 
+  // The table treats every unknown URL parameter as a filter, so a Name change
+  // or "clear all" would drop the on-prem account scope. Keep it until the user
+  // leaves through "View all groups".
+  const scopedTableState = useMemo(
+    () =>
+      serviceAccount
+        ? {
+            ...tableState,
+            onFiltersChange: (newFilters: typeof tableState.filters) =>
+              tableState.onFiltersChange({ ...newFilters, service_account: serviceAccount }),
+            clearAllFilters: () => tableState.onFiltersChange({ service_account: serviceAccount }),
+          }
+        : tableState,
+    [serviceAccount, tableState],
+  );
+  const scopeSearch = serviceAccount ? `?${new URLSearchParams({ service_account: serviceAccount })}` : '';
+
   // Fetch groups via React Query
   const nameFilter = typeof tableState.filters.name === 'string' ? tableState.filters.name : '';
   const { data: groupsData, isLoading } = useGroupsQuery({
@@ -154,7 +171,7 @@ export const Groups: React.FC = () => {
 
   // Computed values for route management
   const removingAllRows = totalCount === removeGroupsList.length;
-  const filters = { name: tableState.filters.name || '' };
+  const filters = { name: tableState.filters.name || '', ...(serviceAccount ? { service_account: serviceAccount } : {}) };
 
   // Chrome nav on mount
   useEffect(() => {
@@ -167,19 +184,19 @@ export const Groups: React.FC = () => {
 
   const handleEdit = useCallback(
     (groupId: string) => {
-      navigate(pathnames['edit-group'].link(groupId));
+      navigate({ pathname: pathnames['edit-group'].link(groupId), search: scopeSearch });
     },
-    [navigate],
+    [navigate, scopeSearch],
   );
 
   const handleDelete = useCallback(
     (groupsToDelete: Group[]) => {
       setRemoveGroupsList(groupsToDelete);
       const groupIds = groupsToDelete.map(({ uuid }) => uuid);
-      navigate(pathnames['remove-group'].link(groupIds.join(',')));
+      navigate({ pathname: pathnames['remove-group'].link(groupIds.join(',')), search: scopeSearch });
       tableState.clearSelection();
     },
-    [navigate, tableState],
+    [navigate, tableState, scopeSearch],
   );
 
   // =============================================================================
@@ -289,7 +306,7 @@ export const Groups: React.FC = () => {
           ouiaId="groups-table"
           ariaLabel={intl.formatMessage(messages.groups)}
           // Spread all state from hook
-          {...tableState}
+          {...scopedTableState}
         />
 
         <Suspense fallback={<div>Loading...</div>}>
@@ -308,7 +325,11 @@ export const Groups: React.FC = () => {
               },
               [pathnames['remove-group'].path]: {
                 cancelRoute: getBackRoute(pathnames['groups'].link(), tableState.apiParams, filters),
-                submitRoute: getBackRoute(pathnames['groups'].link(), { ...tableState.apiParams, offset: 0 }, removingAllRows ? {} : filters),
+                submitRoute: getBackRoute(
+                  pathnames['groups'].link(),
+                  { ...tableState.apiParams, offset: 0 },
+                  removingAllRows ? (serviceAccount ? { service_account: serviceAccount } : {}) : filters,
+                ),
                 // Mutations invalidate cache automatically, no postMethod needed
               },
             }}

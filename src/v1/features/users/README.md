@@ -23,7 +23,7 @@ Fetching uses `useUsersQuery` from `src/shared/data/queries/users.ts`. Mutations
 - `useAccountUsersPermissionsQuery` — bulk-fetch portal permissions for the whole page in one request (shared)
 - `useAccountUserDetailQuery` — read a single user's cached portal permissions from the IT Account API (shared)
 
-On-prem User Access includes active users and service accounts by default. Select one Type to restrict the list, or clear the Type filter to see both.
+On-prem User Access includes active users and service accounts by default. Select one Type to restrict the list, or clear the Type filter to see both. The Type selection is kept in the URL and restored on reload.
 
 ## Constraints
 
