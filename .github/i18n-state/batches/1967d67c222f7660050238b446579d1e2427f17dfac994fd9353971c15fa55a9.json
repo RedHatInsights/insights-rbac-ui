@@ -341,7 +341,18 @@
       "pullRequestBranch": "i18n/phrase-1967d67c222f7660-zh-CN",
       "pullRequestBatchKey": "1967d67c222f7660050238b446579d1e2427f17dfac994fd9353971c15fa55a9",
       "toolingCommitSha": "efdf68037bbdf2ce49ed23108b30b40a31df345f",
-      "pullRequestSupersededCheckedAt": "2026-12-11T12:37:58.703Z"
+      "pullRequestSupersededCheckedAt": "2026-12-11T12:37:58.703Z",
+      "pullRequestSupersededNoticePosted": true,
+      "pullRequestSupersededDivergentIds": [
+        "conversionWizardRoleBindingsLinkText",
+        "conversionWizardRoleBindingsTitle",
+        "conversionWizardRootWorkspaceDesc",
+        "conversionWizardUngroupedHostsDesc",
+        "creatingGroup",
+        "orgAdministrator",
+        "organizationWideAccessTitle",
+        "timeCreated"
+      ]
     }
   },
   "importAsyncRequestId": "1911660946"
