@@ -85,13 +85,31 @@ export async function clickTab(user: UserEvent, scope: ScopedQueries, tabName: s
 }
 
 /**
+ * Find a table row by visible text within it. Returns the `<tr>` element so
+ * callers can scope further queries (checkbox, kebab, cells) to that row.
+ */
+export async function findTableRowByText(scope: ScopedQueries, rowText: string | RegExp): Promise<HTMLElement> {
+  const cell = await scope.findByText(rowText);
+  const row = cell.closest('tr') as HTMLElement;
+  expect(row).not.toBeNull();
+  return row;
+}
+
+/**
+ * Whether a table row exposes a selection checkbox. Use to assert that
+ * per-row controls appear only for rows the user may act on.
+ */
+export async function rowHasSelectionCheckbox(scope: ScopedQueries, rowText: string | RegExp): Promise<boolean> {
+  const row = await findTableRowByText(scope, rowText);
+  return within(row).queryByRole('checkbox') !== null;
+}
+
+/**
  * Select a table row by clicking its checkbox. Finds the row by visible text,
  * locates the checkbox within it, and clicks. Returns the row element.
  */
 export async function selectTableRow(user: UserEvent, scope: ScopedQueries, rowText: string | RegExp): Promise<HTMLElement> {
-  const cell = await scope.findByText(rowText);
-  const row = cell.closest('tr') as HTMLElement;
-  expect(row).not.toBeNull();
+  const row = await findTableRowByText(scope, rowText);
   const checkbox = within(row).getByRole('checkbox');
   await user.click(checkbox);
   return row;

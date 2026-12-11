@@ -37,6 +37,17 @@ The `org_id` field is fetched as part of the roles list query (`fields` param in
 
 V2 role permissions use Kessel domain hooks only. Chrome identity (orgAdmin) comes from `useIdentity` (shared).
 
+### Never check `rbac_roles_write` against a `role` resource
+
+Row-level controls must be gated by the **tenant** check plus `org_id` — never by a per-role Kessel check (`{ type: 'role', relation: 'rbac_roles_write' }`). That check can never succeed:
+
+- In the RBAC Kessel schema a `rbac/role:<id>` object is the *granting* side of a role binding. The `t_rbac_roles_write` relations written onto it describe what that role grants to its subjects; it is not a protected object you check `rbac_roles_write` against. A check against an arbitrary custom role's UUID returns `allowed: false` for every user.
+- The API agrees. `RoleV2KesselAccessPermission` (insights-rbac, `rbac/management/permissions/role_v2_access.py`) sets `RESOURCE_TYPE = "tenant"` and authorizes `create` / `update` / `bulk_destroy` with `rbac_roles_write` on the tenant. System roles are rejected separately by a `RoleV2.Types.CUSTOM` check in the view — which is exactly what the `org_id` guard mirrors on the client.
+
+This was shipped once (commit `a5af4e98`) and caused **RHCLOUD-49526**: every selection checkbox and kebab menu disappeared from the roles list on stage, while the "Create role" button — which uses the tenant check — stayed visible. Storybook did not catch it because the mock in `@redhat-cloud-services/hcc-storybook-hub` resolves `role`-type checks against the tenant permission set, so the per-role check passed in tests and failed in every real environment.
+
+`RolesWithWorkspaces.stories.tsx` → `RowControlsFollowRoleOwnership` is the regression guard.
+
 ## V1 API delegation
 
 Some V2 add-role wizard components (cost resources, inventory groups, permissions) currently delegate to V1 APIs via thin wrappers in `src/v2/data/queries/`. These will be migrated to V2 APIs when available.
