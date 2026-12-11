@@ -5,7 +5,6 @@ import { RoleCreationSuccess } from './RoleCreationSuccess';
 
 const onCloseSpy = fn();
 const onCreateAnotherSpy = fn();
-const onAddToGroupSpy = fn();
 
 const meta: Meta<typeof RoleCreationSuccess> = {
   component: RoleCreationSuccess,
@@ -18,12 +17,10 @@ export const Default: Story = {
   args: {
     onClose: onCloseSpy,
     onCreateAnother: onCreateAnotherSpy,
-    onAddToGroup: onAddToGroupSpy,
   },
   play: async ({ canvasElement, step }) => {
     onCloseSpy.mockClear();
     onCreateAnotherSpy.mockClear();
-    onAddToGroupSpy.mockClear();
 
     await step('Verify role creation success', async () => {
       const canvas = within(canvasElement);
@@ -31,14 +28,15 @@ export const Default: Story = {
       // Verify success heading (intl defaultMessage)
       await expect(canvas.findByText('You have successfully created a new role')).resolves.toBeInTheDocument();
 
-      // Verify all 3 buttons render
+      // Verify Exit and Create another role buttons render
       const exitButton = await canvas.findByRole('button', { name: 'Exit' });
       const createAnotherButton = await canvas.findByRole('button', { name: 'Create another role' });
-      const addToGroupButton = await canvas.findByRole('button', { name: 'Add role to group' });
 
       await expect(exitButton).toBeInTheDocument();
       await expect(createAnotherButton).toBeInTheDocument();
-      await expect(addToGroupButton).toBeInTheDocument();
+
+      // V2: "Add role to group" must NOT be present (roles are not assigned to groups in v2)
+      await expect(canvas.queryByRole('button', { name: 'Add role to group' })).not.toBeInTheDocument();
 
       // Click each button and verify its spy fires
       await userEvent.click(exitButton);
@@ -46,9 +44,6 @@ export const Default: Story = {
 
       await userEvent.click(createAnotherButton);
       await expect(onCreateAnotherSpy).toHaveBeenCalledTimes(1);
-
-      await userEvent.click(addToGroupButton);
-      await expect(onAddToGroupSpy).toHaveBeenCalledTimes(1);
     });
   },
 };

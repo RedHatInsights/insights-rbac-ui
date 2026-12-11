@@ -2,9 +2,9 @@ import React from 'react';
 import NotificationsProvider from '@redhat-cloud-services/frontend-components-notifications/NotificationsProvider';
 import { useAddNotification } from '@redhat-cloud-services/frontend-components-notifications/hooks';
 import { createStore } from '@redhat-cloud-services/frontend-components-notifications/state';
+import { useChromeLocale } from '@redhat-cloud-services/frontend-components/useChromeLocale';
 
 import { IntlMessagesProvider } from './shared/i18n';
-import { useChromeLocale } from './shared/hooks/useChromeLocale';
 import { ApiErrorProvider } from './shared/contexts/ApiErrorContext';
 import { QueryClientSetup } from './shared/components/QueryClientSetup';
 import ApiErrorBoundary from './shared/components/ui-states/ApiErrorBoundary';
@@ -98,7 +98,7 @@ const VersionRouter: React.FC = () => {
  * - VersionRouter → IamV1 or IamV2
  */
 export const Iam: React.FC<IamProps> = ({ testMode = false }) => {
-  const locale = useChromeLocale();
+  const locale = useChromeLocale() ?? 'en';
 
   const notificationStore = React.useMemo(() => {
     const store = createStore();

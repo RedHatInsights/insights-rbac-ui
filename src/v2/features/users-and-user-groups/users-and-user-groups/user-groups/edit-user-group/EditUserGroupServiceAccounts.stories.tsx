@@ -151,10 +151,38 @@ export const Default: Story = {
       await expect(canvas.findByText('Service account for web application')).resolves.toBeInTheDocument();
       await expect(canvas.findByText('Service account for API gateway operations')).resolves.toBeInTheDocument();
 
+      // Assert corrected dates — regression guard against 1970 (RHCLOUD-54017)
+      const webappRow = (await canvas.findByText('webapp-service')).closest('tr') as HTMLElement;
+      expect(webappRow).toHaveTextContent(/2024/);
+      const apiGatewayRow = (await canvas.findByText('api-gateway-service')).closest('tr') as HTMLElement;
+      expect(apiGatewayRow).toHaveTextContent(/2024/);
+
       // Check pagination is present (find first matching element)
       const paginations = await canvas.findAllByLabelText(/pagination/i);
       await expect(paginations.length).toBeGreaterThan(0);
     });
+  },
+};
+
+export const MixedServiceAccessTokens: Story = {
+  args: {
+    groupId: 'group-123',
+    initialServiceAccountIds: [],
+    onChange: fn(),
+  },
+  parameters: {
+    featureFlags: { 'platform.service-accounts.sat': true },
+    msw: {
+      handlers: [...serviceAccountsHandlers([DEFAULT_SERVICE_ACCOUNTS[0], SAT_SERVICE_ACCOUNT]), ...createGroupMembersHandlers({}, {})],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.findByRole('columnheader', { name: 'Expiration' })).resolves.toBeVisible();
+    const tokenRow = (await canvas.findByText(SAT_SERVICE_ACCOUNT.name)).closest('tr') as HTMLElement;
+    await expect(within(tokenRow).findByRole('cell', { name: 'Jan 1, 2027' })).resolves.toBeVisible();
+    const regularRow = (await canvas.findByText(DEFAULT_SERVICE_ACCOUNTS[0].name)).closest('tr') as HTMLElement;
+    expect(within(regularRow).getByRole('cell', { name: '-' })).toBeInTheDocument();
   },
 };
 
@@ -437,5 +465,6 @@ export const ServiceAccessTokensFlagOff: Story = {
     await expect(canvas.findByText(SAT_SERVICE_ACCOUNT.clientId)).resolves.toBeVisible();
     await expect(canvas.findByRole('columnheader', { name: 'Client ID' })).resolves.toBeVisible();
     await expect(canvas.queryByText('Token')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('columnheader', { name: 'Expiration' })).not.toBeInTheDocument();
   },
 };
