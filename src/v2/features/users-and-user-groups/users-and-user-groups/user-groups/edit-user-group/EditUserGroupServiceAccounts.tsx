@@ -1,6 +1,6 @@
 import { useServiceAccessTokens } from '../../../../../../capabilities/useServiceAccountsFlag';
 import { ServiceAccountName } from '../../../../../../shared/components/service-account-name/ServiceAccountName';
-import { getServiceAccountIdentifier } from '../../../../../../shared/utilities/serviceAccount';
+import { formatServiceAccountExpirationDate, getServiceAccountIdentifier } from '../../../../../../shared/utilities/serviceAccount';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { ToggleGroup, ToggleGroupItem } from '@patternfly/react-core/dist/dynamic/components/ToggleGroup';
@@ -24,7 +24,8 @@ const TOGGLE_ALL = 'all';
 const TOGGLE_SELECTED = 'selected';
 const EMPTY_SERVICE_ACCOUNT_TYPES: Record<string, string | undefined> = {};
 
-const columns = ['name', 'clientId', 'owner', 'timeCreated', 'expiration', 'description'] as const;
+const baseColumns = ['name', 'clientId', 'owner', 'timeCreated', 'description'] as const;
+const satColumns = ['name', 'clientId', 'owner', 'timeCreated', 'expiration', 'description'] as const;
 
 const EditGroupServiceAccountsTable: React.FunctionComponent<EditGroupServiceAccountsTableProps> = ({
   onChange,
@@ -34,6 +35,7 @@ const EditGroupServiceAccountsTable: React.FunctionComponent<EditGroupServiceAcc
 }) => {
   const intl = useIntl();
   const satEnabled = useServiceAccessTokens();
+  const columns = satEnabled ? satColumns : baseColumns;
   const [selectedToggle, setSelectedToggle] = useState(TOGGLE_ALL);
   const selectedToggleRef = useRef<HTMLDivElement>(null);
 
@@ -75,10 +77,11 @@ const EditGroupServiceAccountsTable: React.FunctionComponent<EditGroupServiceAcc
         // createdAt is already in milliseconds (normalized in API layer)
         return new Date(sa.createdAt).toLocaleDateString();
       },
-      expiration: (sa) => (sa.type === 'service_access_token' && sa.expiresAt != null ? new Date(sa.expiresAt).toLocaleDateString() : '-'),
+      expiration: (sa) =>
+        sa.type === 'service_access_token' && sa.expiresAt != null ? formatServiceAccountExpirationDate(sa.expiresAt, intl.locale) : '-',
       description: (sa) => sa.description || '-',
     }),
-    [satEnabled],
+    [satEnabled, intl.locale],
   );
 
   const filterConfig: FilterConfig[] = useMemo(

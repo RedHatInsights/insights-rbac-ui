@@ -180,7 +180,7 @@ export const MixedServiceAccessTokens: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.findByRole('columnheader', { name: 'Expiration' })).resolves.toBeVisible();
     const tokenRow = (await canvas.findByText(SAT_SERVICE_ACCOUNT.name)).closest('tr') as HTMLElement;
-    expect(tokenRow).toHaveTextContent(new Date(SAT_SERVICE_ACCOUNT.expiresAt! * 1000).toLocaleDateString());
+    await expect(within(tokenRow).findByRole('cell', { name: 'Jan 1, 2027' })).resolves.toBeVisible();
     const regularRow = (await canvas.findByText(DEFAULT_SERVICE_ACCOUNTS[0].name)).closest('tr') as HTMLElement;
     expect(within(regularRow).getByRole('cell', { name: '-' })).toBeInTheDocument();
   },
@@ -465,5 +465,6 @@ export const ServiceAccessTokensFlagOff: Story = {
     await expect(canvas.findByText(SAT_SERVICE_ACCOUNT.clientId)).resolves.toBeVisible();
     await expect(canvas.findByRole('columnheader', { name: 'Client ID' })).resolves.toBeVisible();
     await expect(canvas.queryByText('Token')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('columnheader', { name: 'Expiration' })).not.toBeInTheDocument();
   },
 };

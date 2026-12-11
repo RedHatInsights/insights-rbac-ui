@@ -34,7 +34,7 @@ export const MixedServiceAccessTokens: Story = {
     await expect(canvas.findByText(DEFAULT_SERVICE_ACCOUNTS[0].clientId)).resolves.toBeVisible();
     await expect(canvas.findByText(`|service-account-${SAT_SERVICE_ACCOUNT.clientId}`)).resolves.toBeVisible();
     const tokenRow = (await canvas.findByText(SAT_SERVICE_ACCOUNT.name)).closest('tr') as HTMLElement;
-    expect(tokenRow.lastElementChild).toHaveTextContent(/2027/);
+    await expect(tokenRow.lastElementChild).toHaveTextContent('Jan 1, 2027');
     // Assert corrected dates — regression guard against 1970 (RHCLOUD-54017)
     const pipelineRow = (await canvas.findByText(DEFAULT_SERVICE_ACCOUNTS[0].name)).closest('tr') as HTMLElement;
     expect(pipelineRow).toHaveTextContent(/2023/);
@@ -50,6 +50,7 @@ export const FlagOff: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.findByText(SAT_SERVICE_ACCOUNT.clientId)).resolves.toBeVisible();
     await expect(canvas.queryByText('Token')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('columnheader', { name: 'Expiration' })).not.toBeInTheDocument();
   },
 };
 export const ApiError: Story = {

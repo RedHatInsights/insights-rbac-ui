@@ -56,7 +56,7 @@ V2 uses **Kessel domain hooks** from `src/v2/hooks/useRbacAccess.ts`, not V1 pat
 
 The Service Accounts selection and detail tables share SAT presentation with `platform.service-accounts.sat` enabled. SSO selection responses identify SATs with `type: 'service_access_token'`; RBAC group-principal responses use `service_account_type: 'service_access_token'` (insights-rbac PR #3524). Missing and unrecognized values retain regular service-account presentation. SATs show a blue Token label and the CIAM-12578 login username (`|service-account-${clientId}`) in the Client ID / Username column. Selection and membership mutations always use the original client ID and `type: 'service-account'`; the UI never creates a second row for the underlying service account or reads credentials. Flag-off preserves existing labels and identifiers.
 
-The group creation and edit picker table's Expiration column reads CIAM `expiresAt` in Unix seconds, converts it to milliseconds for display, and shows a dash for non-SAT rows or SATs without an expiration.
+With the SAT flag enabled, the group creation and edit picker table's Expiration column reads CIAM `expiresAt` in Unix seconds, converts it to milliseconds, and displays the date in UTC. It shows a dash for non-SAT rows or SATs without an expiration. The column is hidden with the flag off.
 
 RBAC group-principal responses do not include CIAM's `serviceAccessTokenId`, so the login username is currently derived from `clientId` for display. This depends on CIAM-12578's naming convention; RBAC must pass through the identifier before the UI can use an API-provided value.
 

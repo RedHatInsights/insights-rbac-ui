@@ -1,6 +1,6 @@
 import { useServiceAccessTokens } from '../../../../../../capabilities/useServiceAccountsFlag';
 import { ServiceAccountName } from '../../../../../../shared/components/service-account-name/ServiceAccountName';
-import { getServiceAccountIdentifier } from '../../../../../../shared/utilities/serviceAccount';
+import { formatServiceAccountExpirationDate, getServiceAccountIdentifier } from '../../../../../../shared/utilities/serviceAccount';
 import React, { Fragment, useEffect, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import DateFormat from '@redhat-cloud-services/frontend-components/DateFormat';
@@ -26,11 +26,13 @@ interface ServiceAccountsListProps {
 }
 
 // Column definitions
-const columns = ['name', 'description', 'clientId', 'owner', 'timeCreated', 'expiration'] as const;
+const baseColumns = ['name', 'description', 'clientId', 'owner', 'timeCreated'] as const;
+const satColumns = [...baseColumns, 'expiration'] as const;
 
 export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListProps> = ({ initialSelectedServiceAccounts, onSelect }) => {
   const intl = useIntl();
   const satEnabled = useServiceAccessTokens();
+  const columns = satEnabled ? satColumns : baseColumns;
 
   // Column configuration
   const columnConfig: ColumnConfigMap<typeof columns> = useMemo(
@@ -93,11 +95,10 @@ export const ServiceAccountsList: React.FunctionComponent<ServiceAccountsListPro
       },
       expiration: (sa) => {
         if (sa.type !== 'service_access_token' || sa.expiresAt == null) return '—';
-        const dateStr = new Date(sa.expiresAt).toISOString();
-        return <DateFormat date={dateStr} type="onlyDate" />;
+        return formatServiceAccountExpirationDate(sa.expiresAt, intl.locale);
       },
     }),
-    [satEnabled],
+    [satEnabled, intl.locale],
   );
 
   const ouiaId = 'group-add-service-accounts';
