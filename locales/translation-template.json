@@ -1427,6 +1427,10 @@
     "defaultMessage": "Exit {item} creation?",
     "description": "Exit item creation modal title"
   },
+  "expiration": {
+    "defaultMessage": "Expiration",
+    "description": "Service access token expiration column label"
+  },
   "featuresManagement": {
     "defaultMessage": "Features management",
     "description": "Features management label"
@@ -2866,6 +2870,18 @@
   "userDescription": {
     "defaultMessage": "{username}'s roles, groups and permissions.",
     "description": "User description text"
+  },
+  "userExportBannerBody": {
+    "defaultMessage": "{link} to download it. Export is planned for this page in early 2027, before the legacy page retires.",
+    "description": "Body text for the temporary user export banner with link to legacy user list"
+  },
+  "userExportBannerLink": {
+    "defaultMessage": "Open the legacy user list",
+    "description": "Link text for the legacy user list in the user export banner"
+  },
+  "userExportBannerTitle": {
+    "defaultMessage": "Need to export your user list?",
+    "description": "Title for the temporary user export banner on Users pages"
   },
   "userGroup": {
     "defaultMessage": "User group",
