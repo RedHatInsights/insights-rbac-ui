@@ -356,7 +356,8 @@
       "pullRequestSupersededNoticePosted": true,
       "pullRequestSupersededDivergentIds": [
         "bundleSegments.iam.module-rbac-ui.navItems.organization-management.routes.organization-wide-access.title"
-      ]
+      ],
+      "pullRequestFinalized": true
     }
   },
   "importAsyncRequestId": "1904266295"
