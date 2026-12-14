@@ -23,6 +23,14 @@ All fetching uses hooks from `src/data/queries/workspaces.ts`. See `workspacesKe
 
 **Known constraint:** the role bindings API uses cursor-based pagination. Pages that need to show all bindings (workspace detail, organization management) fetch a high limit (1000) and paginate client-side. True server-side pagination requires cursor iteration — not yet implemented.
 
+## Name validation
+
+**Constraint (RHCLOUD-48846):** workspace names may contain only Unicode letters and numbers, underscores, whitespace and hyphens. Anything else — `.`, `@`, `/`, `*`, `!` and so on — fails validation with a localized error (`workspaceNameInvalidCharacters`). The rule lives in `workspaceNameValidator.ts` and is shared by the create wizard (`create-workspace/schema.tsx`) and the edit modal (`EditWorkspaceModal.tsx`); keep it in one place so the two cannot drift.
+
+This mirrors the API, which rejects the same names with a `400`. See `WORKSPACE_NAME_REGEX` in `rbac/management/workspace/serializer.py` (insights-rbac). The pattern uses Unicode property escapes (`\p{L}`, `\p{N}`) rather than `[a-zA-Z0-9_]` because Python's `\w` is Unicode-aware — an ASCII-only class would be stricter than the API and would reject names it accepts, such as `Münich`.
+
+**Grandfathering on edit:** the check is skipped when the name is unchanged, matching the backend's behaviour for existing names. A workspace created before this rule existed keeps a name the rule would now reject, and must stay editable — so its description can be updated without the name blocking submission. The moment the name itself is edited, the rule applies to the new value. `EditWorkspaceModal` passes the loaded name into the validator to enable this; the create wizard passes nothing, so new names are never grandfathered.
+
 ## Permission model
 
 V2 uses **Kessel domain hooks** from `src/v2/hooks/useRbacAccess.ts`, not V1 patterns. Chrome identity (`orgAdmin`) comes from `useIdentity` (shared). Permissions are resolved per workspace, per relation.
