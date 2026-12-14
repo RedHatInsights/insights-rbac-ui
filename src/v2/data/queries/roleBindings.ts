@@ -97,8 +97,6 @@ export function useUserRoleBindingsQuery(userId: string | undefined, options?: {
         fields: FIELDS,
         options: {
           params: {
-            granted_subject_type: 'user',
-            granted_subject_id: userId!,
             // Only exclude indirect bindings when no workspace context is given.
             // When resourceId is present the API can resolve inherited bindings for that workspace.
             ...(options?.resourceId ? {} : { exclude_sources: 'indirect' }),
