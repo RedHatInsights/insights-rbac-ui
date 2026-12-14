@@ -274,10 +274,20 @@
       ]
     },
     "ko": {
-      "phase": "exporting",
+      "phase": "pr-created",
       "toolingCommitShas": [
         "0fe34d780c14f6ca969d21222fef6fbb738a3ed9"
-      ]
+      ],
+      "validationErrors": [
+        "Downloaded ko catalog failed validation: ICU validation failed:\n  - formatjs-json message \"defaultAccessGroupEditWarning\" has invalid ICU syntax at pattern line 1, column 75: Unclosed tag (UNCLOSED_TAG)\n  - formatjs-json message \"defaultAccessGroupNameChanged\" has invalid ICU syntax at pattern line 1, column 80: Unclosed tag (UNCLOSED_TAG)\n  - formatjs-json message \"parentWorkspacesInstructionalText\" has invalid ICU syntax at pattern line 1, column 23: Unclosed tag (UNCLOSED_TAG)"
+      ],
+      "validationWarnings": [],
+      "pullRequestBodyDigest": "468066eddfec6a25e26a8c812e884d79392bd05251e0d25122ba22c2bc0a673a",
+      "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2536",
+      "pullRequestBranch": "i18n/phrase-ff28275c1173ece0-ko",
+      "pullRequestBatchKey": "ff28275c1173ece0cdf116972cb61f8b274417c34d0ada74c5498a43279b5a09",
+      "pullRequestAssigneesPending": true,
+      "toolingCommitSha": "0fe34d780c14f6ca969d21222fef6fbb738a3ed9"
     },
     "zh_cn": {
       "phase": "pr-created",
