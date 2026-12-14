@@ -274,7 +274,10 @@
       ]
     },
     "ko": {
-      "phase": "exporting"
+      "phase": "exporting",
+      "toolingCommitShas": [
+        "0fe34d780c14f6ca969d21222fef6fbb738a3ed9"
+      ]
     },
     "zh_cn": {
       "phase": "pr-created",
