@@ -28,10 +28,7 @@ API layer: `src/v2/data/api/roles.ts`
 
 `useRolesAccess` (from `src/v2/hooks/useRbacAccess.ts`) provides tenant-scoped checks: `canCreate`, `canView`, `canList`, `canUpdate`, `canDelete`. These check `rbac_roles_read` / `rbac_roles_write` against the org (tenant) resource in Kessel.
 
-`useRolePermissions` (from `hooks/useRolePermissions.ts`) combines the tenant-scoped write check with a data-level guard using `org_id`:
-
-- `org_id: null` or `undefined` → system/canned role, immutable regardless of tenant permission
-- `org_id: string` → user-created role, editable/deletable if `canUpdate`/`canDelete` is true
+`useRolePermissions` (from `hooks/useRolePermissions.ts`) performs per-role write checks via `useRoleWriteAccess`, which checks the `write` relation (not `rbac_roles_write`) against each individual role resource in Kessel. The Kessel schema defines individual role permissions as `read`/`write` due to a circular-reference constraint in the schema (see rbac-config rbac.ksl). Canned/system roles return `allowed: false` from the backend — no frontend guard is needed.
 
 The `org_id` field is fetched as part of the roles list query (`fields` param includes `org_id`). The `Role` type from `@redhat-cloud-services/rbac-client` (v7+) includes `org_id?: string | null`. The V2 API returns `org_id: null` for system roles (rather than omitting the field), so both `null` and `undefined` are treated as the system-role sentinel.
 
