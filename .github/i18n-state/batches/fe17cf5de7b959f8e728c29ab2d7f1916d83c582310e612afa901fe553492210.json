@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "key": "fe17cf5de7b959f8e728c29ab2d7f1916d83c582310e612afa901fe553492210",
-  "phase": "ready",
+  "phase": "completed",
   "repository": "RedHatInsights/insights-rbac-ui",
   "baseRef": "master",
   "sourceCommit": "1085e780a8cfe4fec17a0a0fab04f2660dcfe046",
