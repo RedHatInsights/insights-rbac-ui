@@ -77,9 +77,17 @@ in `v1/groups/onprem-service-accounts.spec.ts`:
 - The bootstrap group's service accounts are read-only, including the direct
   `.../service-accounts/remove` URL.
 
-Until then, Storybook journeys cover these flows: `Groups.stories.tsx` (`OnPrem*`),
-`UsersListNotSelectable.stories.tsx` (`OnPremServiceAccountTypeFromUrl`),
-`GroupServiceAccounts.stories.tsx` and `ServiceAccountsList.stories.tsx` (`OnPrem*`).
+None of these Playwright specs exist yet. Storybook covers the flows in the meantime:
+
+| Flow | Storybook story |
+|------|-----------------|
+| Users → scoped Groups → add and remove on a regular group with the real dialogs → scoped Groups updated | `ProductionV1OnPremServiceAccounts.stories.tsx` (`ServiceAccountMembershipJourney`) |
+| A delegated group writer cannot open the direct add or remove URL | `ProductionV1OnPremServiceAccounts.stories.tsx` (`DelegatedWriter*`) |
+| Scope survives Name filtering and Edit; "View all groups" clears it, a modified click does not | `Groups.stories.tsx` (`OnPremServiceAccountScope`, `OnPremLeaveServiceAccountScope`, `OnPremViewAllGroupsInNewTab`) |
+| Members expansion lists both principal types | `Groups.stories.tsx` (`OnPremMembersExpansion`) |
+| Reload with `?type=service-account` | `UsersListNotSelectable.stories.tsx` (`OnPremServiceAccountTypeFromUrl`) |
+| Bootstrap group read-only, including the direct remove URL | `GroupServiceAccounts.stories.tsx` (`OnPremBootstrapGroupReadOnly`, `OnPremRemoveUrlBlockedForBootstrapGroup`) |
+| Picker page boundary | `ServiceAccountsList.stories.tsx` (`OnPremExactPages`) |
 
 ## V1 Roles
 

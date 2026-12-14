@@ -8,6 +8,7 @@ import { groupRolesHandlers } from '../../../shared/data/mocks/groupRoles.handle
 import type { GroupOut } from '../../../shared/data/mocks/db';
 import { chromeSpies } from '@redhat-cloud-services/hcc-storybook-hub';
 import { withRouter } from '../../../../.storybook/helpers/router-test-utils';
+import { clearAndType } from '../../../test-utils/interactionHelpers';
 import {
   PAGINATION_TEST_DEFAULT_PER_PAGE,
   PAGINATION_TEST_SMALL_PER_PAGE,
@@ -522,6 +523,39 @@ export const OnPremLeaveServiceAccountScope: Story = {
       await waitFor(() => expect(scopedGroupsListSpy).toHaveBeenLastCalledWith({ serviceAccount: null, name: 'Test' }));
       expect(location()).not.toContain('service_account');
     });
+  },
+};
+
+export const OnPremViewAllGroupsInNewTab: Story = {
+  ...OnPremServiceAccountScope,
+  parameters: { ...OnPremServiceAccountScope.parameters, routerPath: '*' },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+    const location = () => canvas.queryByTestId('router-location')?.textContent ?? '';
+    // A Ctrl-click opens a browser tab; keep the test in this page.
+    const preventNewTab = (event: MouseEvent) => event.preventDefault();
+    document.addEventListener('click', preventNewTab);
+
+    try {
+      await step('Ctrl-click View all groups', async () => {
+        const link = await canvas.findByRole('link', { name: 'View all groups' });
+        await user.keyboard('{Control>}');
+        await user.click(link);
+        await user.keyboard('{/Control}');
+      });
+
+      await step('This tab keeps the account scope', async () => {
+        scopedGroupsListSpy.mockClear();
+        expect(location()).toContain('service_account=cost-mgmt-operator');
+        const nameFilter = await canvas.findByPlaceholderText(/filter by name/i);
+        await clearAndType(user, () => nameFilter as HTMLInputElement, 'Test');
+        await waitFor(() => expect(scopedGroupsListSpy).toHaveBeenLastCalledWith({ serviceAccount: 'cost-mgmt-operator', name: 'Test' }));
+        expect(location()).toContain('service_account=cost-mgmt-operator');
+      });
+    } finally {
+      document.removeEventListener('click', preventNewTab);
+    }
   },
 };
 

@@ -244,8 +244,15 @@ export const Groups: React.FC = () => {
               title: intl.formatMessage(messages.onPremPrincipalGroups, { username: serviceAccount }),
               description: (
                 // The table reads URL filters only on mount; clear its stored scope so a
-                // later filter change cannot write service_account back to the URL.
-                <AppLink to={pathnames.groups.link()} onClick={() => tableState.clearAllFilters()}>
+                // later filter change cannot write service_account back to the URL. A
+                // modified or non-primary click opens another tab: keep this one scoped.
+                <AppLink
+                  to={pathnames.groups.link()}
+                  onClick={(event) => {
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    tableState.clearAllFilters();
+                  }}
+                >
                   {intl.formatMessage(messages.onPremViewAllGroups)}
                 </AppLink>
               ),
