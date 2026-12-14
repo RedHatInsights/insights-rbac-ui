@@ -3115,6 +3115,10 @@
     "defaultMessage": "Workspace name",
     "description": "Workspace name label"
   },
+  "workspaceNameInvalidCharacters": {
+    "defaultMessage": "Workspace name may only contain letters, numbers, spaces, hyphens, and underscores.",
+    "description": "Workspace name contains disallowed characters"
+  },
   "workspaceNameTaken": {
     "defaultMessage": "Workspace name already taken",
     "description": "Workspace name taken error title"
