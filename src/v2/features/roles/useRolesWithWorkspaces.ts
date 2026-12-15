@@ -64,7 +64,8 @@ export const useRoles = (options: UseRolesOptions = {}): UseRolesReturn => {
     limit: tableState.apiParams.limit,
     cursor: tableState.apiParams.cursor,
     name: nameFilter ? `*${nameFilter}*` : undefined,
-    fields: 'id,name,description,permissions_count,last_modified',
+    // org_id drives the system-vs-custom role guard in useRolePermissions (RHCLOUD-49526).
+    fields: 'id,name,description,permissions_count,last_modified,org_id',
     orderBy: tableState.apiParams.orderBy,
   };
 
