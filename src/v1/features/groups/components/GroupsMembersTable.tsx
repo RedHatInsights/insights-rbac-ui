@@ -81,7 +81,9 @@ export const GroupsMembersTable: React.FC<GroupsMembersTableProps> = ({ group })
               <Td dataLabel={compoundMembersCells[1]}>{member.first_name}</Td>
               <Td dataLabel={compoundMembersCells[2]}>{member.last_name}</Td>
               <Td dataLabel={compoundMembersCells[3]}>{member.username}</Td>
-              <Td dataLabel={compoundMembersCells[4]}>{member.email}</Td>
+              {/* Same rule as the Users list: a service account has no contact address. On-prem,
+                  Mini fills a missing one with the synthetic <username>@local. */}
+              <Td dataLabel={compoundMembersCells[4]}>{member.type === 'service-account' ? '—' : member.email}</Td>
               <Td dataLabel={compoundMembersCells[5]}>{member.is_active === undefined ? '—' : member.is_active ? 'Active' : 'Inactive'}</Td>
               {onPremServiceAccounts && (
                 <Td dataLabel={compoundMembersCells[6]}>

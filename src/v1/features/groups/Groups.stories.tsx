@@ -390,7 +390,8 @@ export const MembersExpansion: Story = {
 };
 
 // Default groups behavior (admin and platform default)
-const onPremServiceAccountMember = { username: 'cost-mgmt-operator', email: '', type: 'service-account', is_active: true };
+// Mini-shaped: a principal without a stored email gets the synthetic <username>@local.
+const onPremServiceAccountMember = { username: 'cost-mgmt-operator', email: 'cost-mgmt-operator@local', type: 'service-account', is_active: true };
 
 export const OnPremMembersExpansion: Story = {
   tags: ['env:stage', 'perm:org-admin', 'onprem-members-expansion'],
@@ -427,6 +428,9 @@ export const OnPremMembersExpansion: Story = {
 
       const serviceAccount = await canvas.findByRole('row', { name: /cost-mgmt-operator/ });
       expect(within(serviceAccount).getByText('Service account', { exact: true })).toBeInTheDocument();
+      // Like the Users list, a service account shows no contact address (not Mini's synthetic one).
+      expect(within(serviceAccount).queryByText(/@local/)).not.toBeInTheDocument();
+      expect(within(serviceAccount).getAllByText('—').length).toBeGreaterThan(0);
       const human = canvas.getByRole('row', { name: /john.doe@example.com/ });
       expect(within(human).getByText('User', { exact: true })).toBeInTheDocument();
     });
