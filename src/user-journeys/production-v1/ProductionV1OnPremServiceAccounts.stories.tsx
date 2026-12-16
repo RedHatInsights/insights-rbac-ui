@@ -129,7 +129,9 @@ export const ServiceAccountMembershipJourney: Story = {
     await step("The exporter's scoped Groups view is empty again", async () => {
       await navigateToPage(user, canvas, 'Users');
       await openScopedGroups(user, canvas, EXPORTER);
-      await waitFor(() => expect(canvas.queryByRole('link', { name: GROUP_ENGINEERING.name })).not.toBeInTheDocument());
+      // Wait for the loaded result: an absent link alone also passes while the list is loading.
+      await expect(canvas.findByText('This service account belongs to no groups')).resolves.toBeVisible();
+      expect(canvas.queryByRole('link', { name: GROUP_ENGINEERING.name })).not.toBeInTheDocument();
     });
   },
 };
