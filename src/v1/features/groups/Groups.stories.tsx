@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Groups } from './Groups';
 import { ServiceProvider, useAppServices } from '../../../shared/contexts/ServiceContext';
@@ -560,6 +560,121 @@ export const OnPremViewAllGroupsInNewTab: Story = {
 };
 
 // Tests: non-selectable rows, no actions, "All" member count, members not expandable
+// Mini's reporting bootstrap group: a system group that is neither default.
+const mockReportingBootstrapGroup: GroupOut = {
+  uuid: 'reporting-bootstrap-group',
+  name: 'Cost Management reporting service accounts',
+  description: 'Reporting clients bootstrapped by the operator',
+  principalCount: 1,
+  roleCount: 1,
+  platform_default: false,
+  admin_default: false,
+  system: true,
+  created: '2024-01-01T00:00:00Z',
+  modified: '2024-01-01T00:00:00Z',
+};
+
+const withOnPremServiceAccounts: Decorator = function WithOnPremServiceAccounts(Story) {
+  const services = useAppServices();
+  return (
+    <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+      <Story />
+    </ServiceProvider>
+  );
+};
+
+const onPremScopedParameters = (groupsForServiceAccount: (username: string) => GroupOut[]) => ({
+  chrome: { environment: 'stage' },
+  orgAdmin: true,
+  permissions: ['rbac:*:*'],
+  routerPath: '*',
+  routerInitialEntries: ['/user-access/groups?service_account=cost-mgmt-operator'],
+  msw: {
+    handlers: [
+      ...groupsHandlers([...allGroupsWithDefaults, mockReportingBootstrapGroup], { groupsForServiceAccount }),
+      ...groupMembersHandlers(membersByGroupId),
+      ...groupRolesHandlers(rolesByGroupId),
+    ],
+  },
+});
+
+/**
+ * On-prem "Groups for {username}": deleting a group would affect every member, so the
+ * scoped view offers no Delete and no bulk selection. Its membership action opens the
+ * group's Service accounts tab. The reporting bootstrap group (system) has no actions.
+ */
+export const OnPremServiceAccountScopeActions: Story = {
+  tags: ['env:stage', 'perm:org-admin', 'onprem-service-account-scope'],
+  decorators: [withOnPremServiceAccounts],
+  parameters: onPremScopedParameters(() => [mockGroups[0], mockReportingBootstrapGroup]),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const location = () => canvas.getByTestId('router-location').textContent ?? '';
+
+    await step('No selection, so no bulk Delete', async () => {
+      await canvas.findByText(mockGroups[0].name);
+      expect(canvas.queryAllByRole('checkbox')).toHaveLength(0);
+    });
+
+    await step('The reporting bootstrap group has no row actions', async () => {
+      const bootstrapRow = (await canvas.findByText(mockReportingBootstrapGroup.name)).closest('tr') as HTMLElement;
+      expect(within(bootstrapRow).queryByLabelText(new RegExp(`${mockReportingBootstrapGroup.name} actions`, 'i'))).not.toBeInTheDocument();
+    });
+
+    await step('A regular group offers Edit and Manage service accounts, not Delete', async () => {
+      const groupRow = (await canvas.findByText(mockGroups[0].name)).closest('tr') as HTMLElement;
+      await userEvent.click(within(groupRow).getByLabelText(new RegExp(`${mockGroups[0].name} actions`, 'i')));
+      const menu = within(document.body);
+      await expect(menu.findByRole('menuitem', { name: 'Edit' })).resolves.toBeInTheDocument();
+      expect(menu.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
+      await userEvent.click(await menu.findByRole('menuitem', { name: 'Manage service accounts' }));
+      await waitFor(() => expect(location()).toContain(`/groups/detail/${mockGroups[0].uuid}/service-accounts`));
+    });
+  },
+};
+
+/** On-prem, the full Groups list does not offer Edit, Delete or selection for the reporting bootstrap group. */
+export const OnPremReportingBootstrapGroupProtected: Story = {
+  tags: ['env:stage', 'perm:org-admin', 'onprem-service-account-scope'],
+  decorators: [withOnPremServiceAccounts],
+  parameters: { ...onPremScopedParameters(() => []), routerInitialEntries: ['/user-access/groups'] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bootstrapRow = (await canvas.findByText(mockReportingBootstrapGroup.name)).closest('tr') as HTMLElement;
+    const regularRow = (await canvas.findByText(mockGroups[0].name)).closest('tr') as HTMLElement;
+    expect(within(regularRow).getByRole('checkbox')).toBeEnabled();
+    expect(within(regularRow).getByLabelText(new RegExp(`${mockGroups[0].name} actions`, 'i'))).toBeInTheDocument();
+    expect(within(bootstrapRow).queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(within(bootstrapRow).queryByLabelText(new RegExp(`${mockReportingBootstrapGroup.name} actions`, 'i'))).not.toBeInTheDocument();
+  },
+};
+
+/**
+ * On-prem "Groups for {username}" of an account without memberships: clearing filters
+ * cannot help, so the empty state says so and points to the group Service accounts tab.
+ * A Name search without matches keeps the filter-specific message.
+ */
+export const OnPremServiceAccountWithoutGroups: Story = {
+  tags: ['env:stage', 'perm:org-admin', 'onprem-service-account-scope'],
+  decorators: [withOnPremServiceAccounts],
+  parameters: onPremScopedParameters(() => []),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('No Name filter: the account belongs to no groups', async () => {
+      await expect(canvas.findByText('This service account belongs to no groups')).resolves.toBeVisible();
+      expect(canvas.getByText(/select View all groups, open a group, and use its Service accounts tab/i)).toBeVisible();
+      expect(canvas.queryByText('No groups found')).not.toBeInTheDocument();
+    });
+
+    await step('A Name search keeps the filter-specific message', async () => {
+      await userEvent.type(await canvas.findByPlaceholderText(/filter by name/i), 'Test');
+      await expect(canvas.findByText('No groups found')).resolves.toBeVisible();
+      expect(canvas.queryByText('This service account belongs to no groups')).not.toBeInTheDocument();
+    });
+  },
+};
+
 export const DefaultGroupsBehavior: Story = {
   tags: ['env:stage', 'perm:org-admin'],
   parameters: {

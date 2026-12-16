@@ -25,7 +25,7 @@ import { usePlatformTracking } from '../../../shared/hooks/usePlatformTracking';
 import { PageLayout } from '../../../shared/components/layout/PageLayout';
 import { TableView, useTableState } from '@redhat-cloud-services/frontend-components/TableView';
 import { ActionDropdown } from '../../../shared/components/ActionDropdown';
-import { GroupsEmptyState } from './components/GroupsEmptyState';
+import { GroupsEmptyState, OnPremPrincipalNoGroupsEmptyState } from './components/GroupsEmptyState';
 import { AppLink } from '../../../shared/components/navigation/AppLink';
 import { useAppServices } from '../../../shared/contexts/ServiceContext';
 
@@ -52,6 +52,11 @@ import type { Group } from './types';
 // =============================================================================
 // Groups Component
 // =============================================================================
+
+// Groups whose name, roles or existence the API protects: the default groups,
+// and system groups such as Mini's reporting bootstrap group (upstream
+// protect_special_groups refuses UPDATE and DELETE on them).
+const isProtectedGroup = (group: Group) => Boolean(group.platform_default || group.admin_default || group.system);
 
 export const Groups: React.FC = () => {
   const intl = useIntl();
@@ -81,7 +86,7 @@ export const Groups: React.FC = () => {
     initialSort: { column: 'name', direction: 'asc' },
     initialPerPage: isAdmin ? 20 : 10,
     getRowId: (group) => group.uuid,
-    isRowSelectable: (group) => !group.platform_default && !group.admin_default,
+    isRowSelectable: (group) => !isProtectedGroup(group),
     syncWithUrl: true,
   });
 
@@ -211,8 +216,10 @@ export const Groups: React.FC = () => {
     </AppLink>
   ) : undefined;
 
+  // The scoped view is about one account's memberships: a bulk Delete there
+  // would affect every member of the selected groups, so it offers none.
   const bulkActions =
-    isAdmin && tableState.selectedRows.length > 0 ? (
+    isAdmin && !serviceAccount && tableState.selectedRows.length > 0 ? (
       <ActionDropdown
         ariaLabel="bulk actions"
         ouiaId="groups-bulk-actions"
@@ -274,24 +281,37 @@ export const Groups: React.FC = () => {
           cellRenderers={cellRenderers}
           expansionRenderers={expansionRenderers}
           // Selection
-          selectable={isAdmin}
-          isRowSelectable={(group) => !group.platform_default && !group.admin_default}
+          selectable={isAdmin && !serviceAccount}
+          isRowSelectable={(group) => !isProtectedGroup(group)}
           // Expansion - components fetch their own data via React Query
           isCellExpandable={isCellExpandable}
           // Row actions
           renderActions={
             isAdmin
               ? (group) =>
-                  !group.platform_default && !group.admin_default ? (
+                  isProtectedGroup(group) ? null : (
                     <ActionDropdown
                       ariaLabel={`${group.name} actions`}
                       ouiaId={`group-${group.uuid}-actions`}
-                      items={[
-                        { key: 'edit', label: intl.formatMessage(messages.edit), onClick: () => handleEdit(group.uuid) },
-                        { key: 'delete', label: intl.formatMessage(messages.delete), onClick: () => handleDelete([group]) },
-                      ]}
+                      items={
+                        // Deleting a group affects every member, so the account-scoped view
+                        // sends admins to the group's Service accounts tab instead.
+                        serviceAccount
+                          ? [
+                              { key: 'edit', label: intl.formatMessage(messages.edit), onClick: () => handleEdit(group.uuid) },
+                              {
+                                key: 'manage-service-accounts',
+                                label: intl.formatMessage(messages.onPremManageGroupServiceAccounts),
+                                onClick: () => navigate(pathnames['group-detail-service-accounts'].link(group.uuid)),
+                              },
+                            ]
+                          : [
+                              { key: 'edit', label: intl.formatMessage(messages.edit), onClick: () => handleEdit(group.uuid) },
+                              { key: 'delete', label: intl.formatMessage(messages.delete), onClick: () => handleDelete([group]) },
+                            ]
+                      }
                     />
-                  ) : null
+                  )
               : undefined
           }
           // Filtering
@@ -301,18 +321,28 @@ export const Groups: React.FC = () => {
           bulkActions={bulkActions}
           // Empty states
           emptyStateNoData={
-            <GroupsEmptyState
-              hasActiveFilters={false}
-              titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
-              isAdmin={isAdmin}
-            />
+            serviceAccount ? (
+              <OnPremPrincipalNoGroupsEmptyState />
+            ) : (
+              <GroupsEmptyState
+                hasActiveFilters={false}
+                titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
+                isAdmin={isAdmin}
+              />
+            )
           }
           emptyStateNoResults={
-            <GroupsEmptyState
-              hasActiveFilters={true}
-              titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
-              isAdmin={isAdmin}
-            />
+            // Clearing filters keeps the account scope, so without a Name search an
+            // empty list means the account belongs to no groups.
+            serviceAccount && !nameFilter ? (
+              <OnPremPrincipalNoGroupsEmptyState />
+            ) : (
+              <GroupsEmptyState
+                hasActiveFilters={true}
+                titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
+                isAdmin={isAdmin}
+              />
+            )
           }
           // Config
           variant="default"

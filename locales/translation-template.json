@@ -1987,9 +1987,21 @@
     "defaultMessage": "Not subscribed",
     "description": "Not subscribed label"
   },
+  "onPremManageGroupServiceAccounts": {
+    "defaultMessage": "Manage service accounts",
+    "description": "Row action in the groups list filtered to one service account that opens the group Service accounts tab, on on-prem installations"
+  },
   "onPremPrincipalGroups": {
     "defaultMessage": "Groups for {username}",
     "description": "Title of the groups list filtered to one service account on on-prem installations"
+  },
+  "onPremPrincipalNoGroupsBody": {
+    "defaultMessage": "To add it to a group, select View all groups, open a group, and use its Service accounts tab.",
+    "description": "Empty state body of the groups list filtered to one service account that belongs to no groups, on on-prem installations"
+  },
+  "onPremPrincipalNoGroupsTitle": {
+    "defaultMessage": "This service account belongs to no groups",
+    "description": "Empty state title of the groups list filtered to one service account that belongs to no groups, on on-prem installations"
   },
   "onPremPrincipalType": {
     "defaultMessage": "Type",
