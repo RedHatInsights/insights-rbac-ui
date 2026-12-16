@@ -903,7 +903,7 @@ export function useRemoveRolesFromGroupMutation(options?: MutationOptions) {
 
 interface AddServiceAccountsToGroupParams {
   groupId: string;
-  serviceAccounts: string[]; // clientIds
+  serviceAccounts: string[]; // clientIds (SSO); Mini usernames on-prem
 }
 
 /**
