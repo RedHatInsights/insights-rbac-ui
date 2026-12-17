@@ -35,6 +35,7 @@ import { getBackRoute } from '../../../../../shared/helpers/navigation';
 import { DEFAULT_ACCESS_GROUP_ID } from '../../../../../shared/utilities/constants';
 import useAppNavigate from '../../../../../shared/hooks/useAppNavigate';
 import { useGroupRemoveModal } from '../../hooks/useGroupRemoveModal';
+import { hasReadOnlyRoles } from '../../groupProtection';
 import messages from '../../../../../Messages';
 import pathnames from '../../../../utilities/pathnames';
 import type { GroupRolesProps, Role } from './types';
@@ -75,6 +76,9 @@ export const GroupRoles: React.FC<GroupRolesProps> = (props) => {
   const isAdminDefault = group?.admin_default ?? false;
   // isChanged: true if it's a default group that has been customized (not a pure system group)
   const isChanged = (isPlatformDefault || isAdminDefault) && !group?.system;
+  // Admin default groups and rbac-mini's reporting bootstrap group (system, not a default
+  // group): the API refuses role changes, so offer none.
+  const rolesReadOnly = group ? hasReadOnlyRoles(group) : false;
 
   // Table configuration
   const { columnConfig, cellRenderers, filterConfig } = useGroupRolesTableConfig({
@@ -103,18 +107,18 @@ export const GroupRoles: React.FC<GroupRolesProps> = (props) => {
 
   // Fetch available roles count (for enabling/disabling "Add Role" button)
   const { data: availableRolesData } = useAvailableRolesForGroupQuery(actualGroupId ?? '', {
-    enabled: !!actualGroupId && !isAdminDefault,
+    enabled: !!actualGroupId && !rolesReadOnly,
   });
 
   // Determine if "Add Role" button should be disabled
-  const disableAddRoles = isAdminDefault || (availableRolesData?.count ?? 0) === 0;
+  const disableAddRoles = rolesReadOnly || (availableRolesData?.count ?? 0) === 0;
 
   // Extract roles and count from query result
   const roles = rolesData?.roles ?? [];
   const totalCount = rolesData?.totalCount ?? 0;
 
   // Enable selection for non-admin-default groups with permissions
-  const selectable = hasPermissions && !isAdminDefault;
+  const selectable = hasPermissions && !rolesReadOnly;
 
   // Track roles to remove (needed for the confirm callback)
   const rolesToRemoveRef = useRef<Role[]>([]);
@@ -152,7 +156,7 @@ export const GroupRoles: React.FC<GroupRolesProps> = (props) => {
   // =============================================================================
 
   const toolbarActions = useMemo(() => {
-    if (!hasPermissions || isAdminDefault) return undefined;
+    if (!hasPermissions || rolesReadOnly) return undefined;
 
     return (
       <Button
@@ -164,10 +168,10 @@ export const GroupRoles: React.FC<GroupRolesProps> = (props) => {
         {intl.formatMessage(messages.addRole)}
       </Button>
     );
-  }, [hasPermissions, isAdminDefault, group?.name, disableAddRoles, navigate, groupId, intl]);
+  }, [hasPermissions, rolesReadOnly, group?.name, disableAddRoles, navigate, groupId, intl]);
 
   const bulkActions = useMemo(() => {
-    if (!hasPermissions || isAdminDefault || tableState.selectedRows.length === 0) {
+    if (!hasPermissions || rolesReadOnly || tableState.selectedRows.length === 0) {
       return undefined;
     }
 
@@ -184,7 +188,7 @@ export const GroupRoles: React.FC<GroupRolesProps> = (props) => {
         ]}
       />
     );
-  }, [hasPermissions, isAdminDefault, tableState.selectedRows, intl, handleOpenRemoveModal]);
+  }, [hasPermissions, rolesReadOnly, tableState.selectedRows, intl, handleOpenRemoveModal]);
 
   // =============================================================================
   // Render
@@ -211,7 +215,7 @@ export const GroupRoles: React.FC<GroupRolesProps> = (props) => {
           selectable={selectable}
           // Row actions
           renderActions={
-            hasPermissions && !isAdminDefault
+            hasPermissions && !rolesReadOnly
               ? (role) => (
                   <ActionDropdown
                     ariaLabel={`Actions for role ${role.display_name || role.name}`}
@@ -262,7 +266,7 @@ export const GroupRoles: React.FC<GroupRolesProps> = (props) => {
         isChanged={isChanged}
       />
 
-      {!isAdminDefault && (
+      {!rolesReadOnly && (
         <Suspense fallback={<div>Loading...</div>}>
           <Outlet
             context={{
