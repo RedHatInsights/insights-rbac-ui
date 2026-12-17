@@ -48,15 +48,11 @@ import { getBackRoute } from '../../../shared/helpers/navigation';
 import messages from '../../../Messages';
 import pathnames from '../../utilities/pathnames';
 import type { Group } from './types';
+import { isProtectedGroup } from './groupProtection';
 
 // =============================================================================
 // Groups Component
 // =============================================================================
-
-// Groups whose name, roles or existence the API protects: the default groups,
-// and system groups such as Mini's reporting bootstrap group (upstream
-// protect_special_groups refuses UPDATE and DELETE on them).
-const isProtectedGroup = (group: Group) => Boolean(group.platform_default || group.admin_default || group.system);
 
 export const Groups: React.FC = () => {
   const intl = useIntl();

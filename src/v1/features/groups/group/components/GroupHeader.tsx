@@ -7,6 +7,7 @@ import { AppLink } from '../../../../../shared/components/navigation/AppLink';
 import { DefaultGroupChangedIcon } from './DefaultGroupChangedIcon';
 import { DefaultGroupRestore } from './DefaultGroupRestore';
 import type { GroupState } from '../../types';
+import { isProtectedGroup } from '../../groupProtection';
 import { ToolbarTitlePlaceholder } from '../../../../../shared/components/ui-states/LoaderPlaceholders';
 
 interface GroupHeaderProps {
@@ -79,7 +80,7 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
     );
 
   const actionsDropdown =
-    group?.platform_default || group?.admin_default ? null : (
+    group && isProtectedGroup(group) ? null : (
       <Dropdown
         popperProps={{ position: 'right' }}
         toggle={(toggleRef: React.Ref<MenuToggleElement>) => (

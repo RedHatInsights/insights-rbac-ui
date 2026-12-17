@@ -46,6 +46,20 @@ const mockDefaultGroupModified: GroupOut = {
   modified: '2024-01-01T00:00:00Z',
 };
 
+// rbac-mini's reporting bootstrap group: system, but neither default group
+const mockReportingSystemGroup: GroupOut = {
+  uuid: 'reporting-system-group-uuid',
+  name: 'Cost Management reporting service accounts',
+  description: 'Managed by the operator',
+  platform_default: false,
+  system: true,
+  admin_default: false,
+  principalCount: 1,
+  roleCount: 1,
+  created: '2024-01-01T00:00:00Z',
+  modified: '2024-01-01T00:00:00Z',
+};
+
 // MemoryRouter avoids window.location pollution between stories in the test runner
 const withRouter = (Story: StoryFn, context: { parameters?: { groupId?: string } }) => {
   const groupId = context.parameters?.groupId ?? '123e4567-e89b-12d3-a456-426614174000';
@@ -168,6 +182,24 @@ export const SystemGroup: Story = {
       // Test tabs still work
       expect(await canvas.findByText('Roles')).toBeInTheDocument();
       expect(await canvas.findByText('Members')).toBeInTheDocument();
+    });
+  },
+};
+
+export const ReportingSystemGroup: Story = {
+  parameters: {
+    groupId: 'reporting-system-group-uuid',
+    msw: {
+      handlers: [...groupsHandlers([mockReportingSystemGroup])],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Verify a system group that is not a default group has no Edit or Delete', async () => {
+      expect(await canvas.findByRole('heading', { name: mockReportingSystemGroup.name })).toBeInTheDocument();
+      expect(canvas.queryByRole('button', { name: /actions/i })).not.toBeInTheDocument();
+      expect(await canvas.findByText('Roles')).toBeInTheDocument();
     });
   },
 };
