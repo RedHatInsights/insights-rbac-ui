@@ -1523,6 +1523,11 @@ export default defineMessages({
     description: 'Workspace name taken error title',
     defaultMessage: 'Workspace name already taken',
   },
+  workspaceNameInvalidCharacters: {
+    id: 'workspaceNameInvalidCharacters',
+    description: 'Workspace name contains disallowed characters',
+    defaultMessage: 'Workspace name may only contain letters, numbers, spaces, hyphens, and underscores.',
+  },
   workspaceDescription: {
     id: 'workspaceDescription',
     description: 'Create newworkspace action label',
