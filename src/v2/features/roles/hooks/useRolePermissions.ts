@@ -13,7 +13,10 @@ interface Role {
 /**
  * Per-role permission check.
  *
- * Checks `rbac_roles_write` against each role resource directly via Kessel.
+ * Checks `write` against each role resource directly via Kessel.
+ * Uses `write` (not `rbac_roles_write`) because the Kessel schema defines
+ * individual role permissions as `read`/`write` due to a circular-reference
+ * constraint (see rbac-config rbac.ksl).
  * Canned roles return false from the backend — no frontend org_id guard needed.
  */
 export function useRolePermissions(roles: Role[]) {
