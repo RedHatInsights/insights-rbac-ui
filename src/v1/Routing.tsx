@@ -8,6 +8,7 @@ import { useServiceAccountsFlag } from '../capabilities/useServiceAccountsFlag';
 import { AppPlaceholder } from '../shared/components/ui-states/LoaderPlaceholders';
 import ElementWrapper from '../shared/components/ElementWrapper';
 import { guard, guardOrgAdmin } from './components/PermissionGuard';
+import { useAppServices } from '../shared/contexts/ServiceContext';
 import pathnames from './utilities/pathnames';
 import QuickstartsTestButtons from './utilities/quickstartsTestButtons';
 
@@ -61,6 +62,7 @@ export const V1Routing = () => {
   const isITLess = useFedRAMPMode();
   const { isEnabled: isCommonAuthModel } = useCommonAuthModel();
   const enableServiceAccounts = useServiceAccountsFlag();
+  const { onPremServiceAccounts } = useAppServices();
   const toAppLink = useAppLink();
 
   useEffect(() => {
@@ -181,14 +183,17 @@ export const V1Routing = () => {
                     path={pathnames['group-service-accounts-edit-group'].path}
                     element={outletElement(EditGroup, pathnames['group-service-accounts-edit-group'].path)}
                   />
-                  <Route
-                    path={pathnames['group-service-accounts-remove-group'].path}
-                    element={outletElement(RemoveServiceAccountFromGroup, pathnames['group-service-accounts-remove-group'].path)}
-                  />
-                  <Route
-                    path={pathnames['group-add-service-account'].path}
-                    element={outletElement(AddGroupServiceAccounts, pathnames['group-add-service-account'].path)}
-                  />
+                  {/* Mini accepts service-account membership writes only from org admins. */}
+                  <Route {...guard([], { requireOrgAdmin: !!onPremServiceAccounts })}>
+                    <Route
+                      path={pathnames['group-service-accounts-remove-group'].path}
+                      element={outletElement(RemoveServiceAccountFromGroup, pathnames['group-service-accounts-remove-group'].path)}
+                    />
+                    <Route
+                      path={pathnames['group-add-service-account'].path}
+                      element={outletElement(AddGroupServiceAccounts, pathnames['group-add-service-account'].path)}
+                    />
+                  </Route>
                 </Route>
               </Route>
             )}

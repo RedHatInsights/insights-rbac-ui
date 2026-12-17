@@ -4137,6 +4137,36 @@ export default defineMessages({
     description: 'Conversion failure detail shown when the request never reached the server',
     defaultMessage: 'A network error occurred. Please check your connection and try again.',
   },
+  onPremPrincipalType: {
+    id: 'onPremPrincipalType',
+    description: 'Column and filter label for the principal type (user or service account) on on-prem installations',
+    defaultMessage: 'Type',
+  },
+  onPremPrincipalGroups: {
+    id: 'onPremPrincipalGroups',
+    description: 'Title of the groups list filtered to one service account on on-prem installations',
+    defaultMessage: 'Groups for {username}',
+  },
+  onPremViewAllGroups: {
+    id: 'onPremViewAllGroups',
+    description: 'Link from the service-account groups list back to all groups on on-prem installations',
+    defaultMessage: 'View all groups',
+  },
+  onPremPrincipalNoGroupsTitle: {
+    id: 'onPremPrincipalNoGroupsTitle',
+    description: 'Empty state title of the groups list filtered to one service account that belongs to no groups, on on-prem installations',
+    defaultMessage: 'This service account belongs to no groups',
+  },
+  onPremPrincipalNoGroupsBody: {
+    id: 'onPremPrincipalNoGroupsBody',
+    description: 'Empty state body of the groups list filtered to one service account that belongs to no groups, on on-prem installations',
+    defaultMessage: 'To add it to a group, select View all groups, open a group, and use its Service accounts tab.',
+  },
+  onPremManageGroupServiceAccounts: {
+    id: 'onPremManageGroupServiceAccounts',
+    description: 'Row action in the groups list filtered to one service account that opens the group Service accounts tab, on on-prem installations',
+    defaultMessage: 'Manage service accounts',
+  },
   conversionWizardFailedDetailGeneric: {
     id: 'conversionWizardFailedDetailGeneric',
     description: 'Conversion failure detail shown for any other error response',

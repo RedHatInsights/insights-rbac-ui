@@ -58,6 +58,7 @@ export interface AppIdentity {
  * @see src/docs/DataLayerDI.mdx
  */
 export interface AppServices {
+  onPremServiceAccounts?: boolean;
   /**
    * Configured axios instance for API calls.
    * - Browser: Uses cookies/session auth, handles 401 redirects

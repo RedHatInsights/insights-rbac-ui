@@ -16,6 +16,8 @@ interface AppEntryWithRouterProps {
   'platform.rbac.group-service-accounts'?: boolean;
   'platform.rbac.group-service-accounts.stable'?: boolean;
   'platform.rbac.common-auth-model'?: boolean;
+  /** On-prem host mode: service accounts come from rbac-mini (the host passes this to Iam) */
+  onPremServiceAccounts?: boolean;
 }
 
 /**
@@ -25,7 +27,7 @@ interface AppEntryWithRouterProps {
  * while keeping full error handling wired up (403/500 → ApiErrorBoundary).
  * Only adds MemoryRouter (for test navigation) and visual chrome (header, sidebar, breadcrumb).
  */
-export const AppEntryWithRouter: React.FC<AppEntryWithRouterProps> = ({ initialRoute = '/iam/user-access/groups' }) => {
+export const AppEntryWithRouter: React.FC<AppEntryWithRouterProps> = ({ initialRoute = '/iam/user-access/groups', onPremServiceAccounts }) => {
   return (
     <MemoryRouter initialEntries={[initialRoute]}>
       {/* FakeAddressBar must be outside Page to avoid z-index conflicts with masthead */}
@@ -42,7 +44,7 @@ export const AppEntryWithRouter: React.FC<AppEntryWithRouterProps> = ({ initialR
       >
         <GlobalBreadcrumb />
         <Routes>
-          <Route path="/iam/*" element={<Iam testMode />} />
+          <Route path="/iam/*" element={<Iam testMode onPremServiceAccounts={onPremServiceAccounts} />} />
         </Routes>
       </Page>
     </MemoryRouter>

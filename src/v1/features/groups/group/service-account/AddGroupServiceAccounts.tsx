@@ -1,3 +1,4 @@
+import { useAppServices } from '../../../../../shared/contexts/ServiceContext';
 import { Alert } from '@patternfly/react-core/dist/dynamic/components/Alert';
 import { Button } from '@patternfly/react-core/dist/dynamic/components/Button';
 import { Modal } from '@patternfly/react-core/dist/dynamic/deprecated/components/Modal';
@@ -14,6 +15,7 @@ import messages from '../../../../../Messages';
 import { ExternalLink } from '../../../../../shared/components/navigation/ExternalLink';
 import { DEFAULT_ACCESS_GROUP_ID } from '../../../../../shared/utilities/constants';
 import { ServiceAccountsList } from '../../add-group/components/stepServiceAccounts/ServiceAccountsList';
+import { OnPremServiceAccountsList, type ServiceAccountPickerRow } from '../../add-group/components/stepServiceAccounts/OnPremServiceAccountsList';
 import { DefaultGroupChangeModal } from '../../components/DefaultGroupChangeModal';
 import { getModalContainer } from '../../../../../shared/helpers/modal-container';
 
@@ -41,8 +43,12 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
   groupName: name,
 }) => {
   const intl = useIntl();
+  const { onPremServiceAccounts } = useAppServices();
   const { groupId: uuid } = useParams();
   const [selectedAccounts, setSelectedAccounts] = useState<ServiceAccount[]>([]);
+  // On-prem rows come from Mini and name the account by username (membershipId).
+  const [selectedOnPremAccounts, setSelectedOnPremAccounts] = useState<ServiceAccountPickerRow[]>([]);
+  const selectedIds = onPremServiceAccounts ? selectedOnPremAccounts.map((row) => row.membershipId) : selectedAccounts.map((sa) => sa.clientId);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   // Fetch system group UUID for default access group handling
@@ -74,11 +80,11 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
 
   const handleAddServiceAccounts = async () => {
     const targetGroupId = groupId === DEFAULT_ACCESS_GROUP_ID ? systemGroupUuid : groupId;
-    if (targetGroupId && selectedAccounts.length > 0) {
+    if (targetGroupId && selectedIds.length > 0) {
       try {
         await addServiceAccountsMutation.mutateAsync({
           groupId: targetGroupId,
-          serviceAccounts: selectedAccounts.map((sa) => sa.clientId),
+          serviceAccounts: selectedIds,
         });
         // Success notification is handled by the mutation
         postMethod();
@@ -110,7 +116,7 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
         title={intl.formatMessage(messages.addServiceAccount)}
         appendTo={getModalContainer()}
         actions={[
-          <Button key="confirm" ouiaId="primary-confirm-button" isDisabled={selectedAccounts.length === 0} variant="primary" onClick={onSubmit}>
+          <Button key="confirm" ouiaId="primary-confirm-button" isDisabled={selectedIds.length === 0} variant="primary" onClick={onSubmit}>
             {intl.formatMessage(messages.addToGroup)}
           </Button>,
           <Button ouiaId="secondary-cancel-button" key="cancel" variant="link" onClick={onCancel}>
@@ -123,24 +129,30 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
           <StackItem>
             <Content>
               {intl.formatMessage(messages.addServiceAccountsToGroupDescription)}
-              <Alert
-                className="pf-v6-u-mt-sm rbac-service-accounts-alert"
-                variant="info"
-                component="span"
-                isInline
-                isPlain
-                title={intl.formatMessage(messages.visitServiceAccountsPage, {
-                  link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
-                })}
-              />
+              {!onPremServiceAccounts && (
+                <Alert
+                  className="pf-v6-u-mt-sm rbac-service-accounts-alert"
+                  variant="info"
+                  component="span"
+                  isInline
+                  isPlain
+                  title={intl.formatMessage(messages.visitServiceAccountsPage, {
+                    link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
+                  })}
+                />
+              )}
             </Content>
           </StackItem>
           <StackItem className="rbac-add-service-account-modal">
-            <ServiceAccountsList
-              initialSelectedServiceAccounts={selectedAccounts}
-              onSelect={setSelectedAccounts}
-              groupId={groupId === DEFAULT_ACCESS_GROUP_ID ? systemGroupUuid : groupId}
-            />
+            {onPremServiceAccounts ? (
+              <OnPremServiceAccountsList initialSelectedServiceAccounts={selectedOnPremAccounts} onSelect={setSelectedOnPremAccounts} />
+            ) : (
+              <ServiceAccountsList
+                initialSelectedServiceAccounts={selectedAccounts}
+                onSelect={setSelectedAccounts}
+                groupId={groupId === DEFAULT_ACCESS_GROUP_ID ? systemGroupUuid : groupId}
+              />
+            )}
           </StackItem>
         </Stack>
       </Modal>
