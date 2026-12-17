@@ -46,3 +46,13 @@ export const GroupsEmptyState: React.FC<GroupsEmptyStateProps> = ({ hasActiveFil
     </EmptyState>
   );
 };
+
+/** Empty "Groups for {username}" view on-prem: the account belongs to no groups. */
+export const OnPremPrincipalNoGroupsEmptyState = () => {
+  const intl = useIntl();
+  return (
+    <EmptyState headingLevel="h4" icon={UsersIcon} titleText={intl.formatMessage(messages.onPremPrincipalNoGroupsTitle)}>
+      <EmptyStateBody>{intl.formatMessage(messages.onPremPrincipalNoGroupsBody)}</EmptyStateBody>
+    </EmptyState>
+  );
+};

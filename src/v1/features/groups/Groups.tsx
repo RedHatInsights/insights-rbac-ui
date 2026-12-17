@@ -11,7 +11,7 @@ import useUserData from '../../hooks/useUserData';
  */
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useSearchParams } from 'react-router-dom';
 import { useIntl } from 'react-intl';
 
 // PatternFly imports
@@ -25,8 +25,9 @@ import { usePlatformTracking } from '../../../shared/hooks/usePlatformTracking';
 import { PageLayout } from '../../../shared/components/layout/PageLayout';
 import { TableView, useTableState } from '@redhat-cloud-services/frontend-components/TableView';
 import { ActionDropdown } from '../../../shared/components/ActionDropdown';
-import { GroupsEmptyState } from './components/GroupsEmptyState';
+import { GroupsEmptyState, OnPremPrincipalNoGroupsEmptyState } from './components/GroupsEmptyState';
 import { AppLink } from '../../../shared/components/navigation/AppLink';
+import { useAppServices } from '../../../shared/contexts/ServiceContext';
 
 // Hooks
 import useAppNavigate from '../../../shared/hooks/useAppNavigate';
@@ -47,6 +48,7 @@ import { getBackRoute } from '../../../shared/helpers/navigation';
 import messages from '../../../Messages';
 import pathnames from '../../utilities/pathnames';
 import type { Group } from './types';
+import { isProtectedGroup } from './groupProtection';
 
 // =============================================================================
 // Groups Component
@@ -55,6 +57,9 @@ import type { Group } from './types';
 export const Groups: React.FC = () => {
   const intl = useIntl();
   const navigate = useAppNavigate();
+  const { onPremServiceAccounts } = useAppServices();
+  const [searchParams] = useSearchParams();
+  const serviceAccount = onPremServiceAccounts ? searchParams.get('service_account') || undefined : undefined;
   const { trackNavigation } = usePlatformTracking();
 
   // Permissions
@@ -77,9 +82,26 @@ export const Groups: React.FC = () => {
     initialSort: { column: 'name', direction: 'asc' },
     initialPerPage: isAdmin ? 20 : 10,
     getRowId: (group) => group.uuid,
-    isRowSelectable: (group) => !group.platform_default && !group.admin_default,
+    isRowSelectable: (group) => !isProtectedGroup(group),
     syncWithUrl: true,
   });
+
+  // The table treats every unknown URL parameter as a filter, so a Name change
+  // or "clear all" would drop the on-prem account scope. Keep it until the user
+  // leaves through "View all groups".
+  const scopedTableState = useMemo(
+    () =>
+      serviceAccount
+        ? {
+            ...tableState,
+            onFiltersChange: (newFilters: typeof tableState.filters) =>
+              tableState.onFiltersChange({ ...newFilters, service_account: serviceAccount }),
+            clearAllFilters: () => tableState.onFiltersChange({ service_account: serviceAccount }),
+          }
+        : tableState,
+    [serviceAccount, tableState],
+  );
+  const scopeSearch = serviceAccount ? `?${new URLSearchParams({ service_account: serviceAccount })}` : '';
 
   // Fetch groups via React Query
   const nameFilter = typeof tableState.filters.name === 'string' ? tableState.filters.name : '';
@@ -88,13 +110,14 @@ export const Groups: React.FC = () => {
     offset: tableState.apiParams.offset,
     orderBy: tableState.apiParams.orderBy,
     name: nameFilter || undefined,
+    serviceAccount,
   });
 
   // Fetch admin group for merging
-  const { data: adminGroup } = useAdminGroupQuery();
+  const { data: adminGroup } = useAdminGroupQuery({ enabled: !serviceAccount });
 
   // Fetch system default group
-  const { data: systemGroupData } = useGroupsQuery({ platformDefault: true, limit: 1 });
+  const { data: systemGroupData } = useGroupsQuery({ platformDefault: true, limit: 1 }, { enabled: !serviceAccount });
   const systemGroup = systemGroupData?.data?.[0];
 
   // Merge default groups with regular groups
@@ -115,6 +138,7 @@ export const Groups: React.FC = () => {
     });
 
     const regularGroups: Group[] = (groupsData?.data ?? []).map(mapToGroup);
+    if (serviceAccount) return regularGroups;
     const merged: Group[] = [...regularGroups];
 
     // Add admin group if it matches the filter (or no filter)
@@ -132,7 +156,7 @@ export const Groups: React.FC = () => {
     }
 
     return merged;
-  }, [groupsData?.data, adminGroup, systemGroup, nameFilter]);
+  }, [groupsData?.data, adminGroup, systemGroup, nameFilter, serviceAccount]);
 
   // Total count from query response
   const totalCount = groupsData?.meta?.count ?? 0;
@@ -148,7 +172,7 @@ export const Groups: React.FC = () => {
 
   // Computed values for route management
   const removingAllRows = totalCount === removeGroupsList.length;
-  const filters = { name: tableState.filters.name || '' };
+  const filters = { name: tableState.filters.name || '', ...(serviceAccount ? { service_account: serviceAccount } : {}) };
 
   // Chrome nav on mount
   useEffect(() => {
@@ -161,19 +185,19 @@ export const Groups: React.FC = () => {
 
   const handleEdit = useCallback(
     (groupId: string) => {
-      navigate(pathnames['edit-group'].link(groupId));
+      navigate({ pathname: pathnames['edit-group'].link(groupId), search: scopeSearch });
     },
-    [navigate],
+    [navigate, scopeSearch],
   );
 
   const handleDelete = useCallback(
     (groupsToDelete: Group[]) => {
       setRemoveGroupsList(groupsToDelete);
       const groupIds = groupsToDelete.map(({ uuid }) => uuid);
-      navigate(pathnames['remove-group'].link(groupIds.join(',')));
+      navigate({ pathname: pathnames['remove-group'].link(groupIds.join(',')), search: scopeSearch });
       tableState.clearSelection();
     },
-    [navigate, tableState],
+    [navigate, tableState, scopeSearch],
   );
 
   // =============================================================================
@@ -188,8 +212,10 @@ export const Groups: React.FC = () => {
     </AppLink>
   ) : undefined;
 
+  // The scoped view is about one account's memberships: a bulk Delete there
+  // would affect every member of the selected groups, so it offers none.
   const bulkActions =
-    isAdmin && tableState.selectedRows.length > 0 ? (
+    isAdmin && !serviceAccount && tableState.selectedRows.length > 0 ? (
       <ActionDropdown
         ariaLabel="bulk actions"
         ouiaId="groups-bulk-actions"
@@ -214,7 +240,29 @@ export const Groups: React.FC = () => {
   // =============================================================================
 
   return (
-    <PageLayout title={{ title: intl.formatMessage(messages.groups) }}>
+    <PageLayout
+      title={
+        serviceAccount
+          ? {
+              title: intl.formatMessage(messages.onPremPrincipalGroups, { username: serviceAccount }),
+              description: (
+                // The table reads URL filters only on mount; clear its stored scope so a
+                // later filter change cannot write service_account back to the URL. A
+                // modified or non-primary click opens another tab: keep this one scoped.
+                <AppLink
+                  to={pathnames.groups.link()}
+                  onClick={(event) => {
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    tableState.clearAllFilters();
+                  }}
+                >
+                  {intl.formatMessage(messages.onPremViewAllGroups)}
+                </AppLink>
+              ),
+            }
+          : { title: intl.formatMessage(messages.groups) }
+      }
+    >
       <Section type="content" id="tab-groups">
         <TableView<typeof columns, Group, SortableColumnId, CompoundColumnId>
           // Columns
@@ -229,24 +277,37 @@ export const Groups: React.FC = () => {
           cellRenderers={cellRenderers}
           expansionRenderers={expansionRenderers}
           // Selection
-          selectable={isAdmin}
-          isRowSelectable={(group) => !group.platform_default && !group.admin_default}
+          selectable={isAdmin && !serviceAccount}
+          isRowSelectable={(group) => !isProtectedGroup(group)}
           // Expansion - components fetch their own data via React Query
           isCellExpandable={isCellExpandable}
           // Row actions
           renderActions={
             isAdmin
               ? (group) =>
-                  !group.platform_default && !group.admin_default ? (
+                  isProtectedGroup(group) ? null : (
                     <ActionDropdown
                       ariaLabel={`${group.name} actions`}
                       ouiaId={`group-${group.uuid}-actions`}
-                      items={[
-                        { key: 'edit', label: intl.formatMessage(messages.edit), onClick: () => handleEdit(group.uuid) },
-                        { key: 'delete', label: intl.formatMessage(messages.delete), onClick: () => handleDelete([group]) },
-                      ]}
+                      items={
+                        // Deleting a group affects every member, so the account-scoped view
+                        // sends admins to the group's Service accounts tab instead.
+                        serviceAccount
+                          ? [
+                              { key: 'edit', label: intl.formatMessage(messages.edit), onClick: () => handleEdit(group.uuid) },
+                              {
+                                key: 'manage-service-accounts',
+                                label: intl.formatMessage(messages.onPremManageGroupServiceAccounts),
+                                onClick: () => navigate(pathnames['group-detail-service-accounts'].link(group.uuid)),
+                              },
+                            ]
+                          : [
+                              { key: 'edit', label: intl.formatMessage(messages.edit), onClick: () => handleEdit(group.uuid) },
+                              { key: 'delete', label: intl.formatMessage(messages.delete), onClick: () => handleDelete([group]) },
+                            ]
+                      }
                     />
-                  ) : null
+                  )
               : undefined
           }
           // Filtering
@@ -256,25 +317,35 @@ export const Groups: React.FC = () => {
           bulkActions={bulkActions}
           // Empty states
           emptyStateNoData={
-            <GroupsEmptyState
-              hasActiveFilters={false}
-              titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
-              isAdmin={isAdmin}
-            />
+            serviceAccount ? (
+              <OnPremPrincipalNoGroupsEmptyState />
+            ) : (
+              <GroupsEmptyState
+                hasActiveFilters={false}
+                titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
+                isAdmin={isAdmin}
+              />
+            )
           }
           emptyStateNoResults={
-            <GroupsEmptyState
-              hasActiveFilters={true}
-              titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
-              isAdmin={isAdmin}
-            />
+            // Clearing filters keeps the account scope, so without a Name search an
+            // empty list means the account belongs to no groups.
+            serviceAccount && !nameFilter ? (
+              <OnPremPrincipalNoGroupsEmptyState />
+            ) : (
+              <GroupsEmptyState
+                hasActiveFilters={true}
+                titleText={`Configure ${intl.formatMessage(messages.groups).toLowerCase()}`}
+                isAdmin={isAdmin}
+              />
+            )
           }
           // Config
           variant="default"
           ouiaId="groups-table"
           ariaLabel={intl.formatMessage(messages.groups)}
           // Spread all state from hook
-          {...tableState}
+          {...scopedTableState}
         />
 
         <Suspense fallback={<div>Loading...</div>}>
@@ -293,7 +364,11 @@ export const Groups: React.FC = () => {
               },
               [pathnames['remove-group'].path]: {
                 cancelRoute: getBackRoute(pathnames['groups'].link(), tableState.apiParams, filters),
-                submitRoute: getBackRoute(pathnames['groups'].link(), { ...tableState.apiParams, offset: 0 }, removingAllRows ? {} : filters),
+                submitRoute: getBackRoute(
+                  pathnames['groups'].link(),
+                  { ...tableState.apiParams, offset: 0 },
+                  removingAllRows ? (serviceAccount ? { service_account: serviceAccount } : {}) : filters,
+                ),
                 // Mutations invalidate cache automatically, no postMethod needed
               },
             }}

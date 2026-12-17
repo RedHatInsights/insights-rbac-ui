@@ -1,7 +1,9 @@
+import { useAppServices } from '../shared/contexts/ServiceContext';
 import { useFlag } from '@unleash/proxy-client-react';
 
 export function useServiceAccountsFlag(): boolean {
-  return useFlag('platform.rbac.group-service-accounts.stable');
+  const enabled = useFlag('platform.rbac.group-service-accounts.stable');
+  return !!useAppServices().onPremServiceAccounts || enabled;
 }
 
 export function useServiceAccessTokens(): boolean {
