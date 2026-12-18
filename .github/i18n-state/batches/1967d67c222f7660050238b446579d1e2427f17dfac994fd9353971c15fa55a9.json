@@ -326,7 +326,7 @@
       "pullRequestBranch": "i18n/phrase-1967d67c222f7660-ko",
       "pullRequestBatchKey": "1967d67c222f7660050238b446579d1e2427f17dfac994fd9353971c15fa55a9",
       "toolingCommitSha": "6719e55449ac6d2264fbb6e827e6bfd38a87754f",
-      "pullRequestSupersededCheckedAt": "2026-12-18T05:25:13.075Z"
+      "pullRequestSupersededCheckedAt": "2026-12-18T12:30:23.023Z"
     },
     "zh_cn": {
       "phase": "pr-created",
