@@ -292,8 +292,10 @@
       "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2543",
       "pullRequestBranch": "i18n/phrase-ff28275c1173ece0-fr",
       "pullRequestBatchKey": "ff28275c1173ece0cdf116972cb61f8b274417c34d0ada74c5498a43279b5a09",
-      "pullRequestAssigneesPending": true,
-      "toolingCommitSha": "3c518aec1210dfba3e0334efecdf5e494af30463"
+      "toolingCommitSha": "3c518aec1210dfba3e0334efecdf5e494af30463",
+      "pullRequestAssignees": [
+        "InsaneZein"
+      ]
     },
     "ja": {
       "phase": "pr-created",
