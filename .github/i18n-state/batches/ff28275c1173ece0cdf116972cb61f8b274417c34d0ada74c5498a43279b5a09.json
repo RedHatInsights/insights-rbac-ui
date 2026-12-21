@@ -266,10 +266,34 @@
   "warningCount": 0,
   "locales": {
     "fr": {
-      "phase": "exporting",
+      "phase": "pr-created",
       "toolingCommitShas": [
         "3c518aec1210dfba3e0334efecdf5e494af30463"
-      ]
+      ],
+      "validationErrors": [],
+      "validationWarnings": [
+        "\"conversionBannerNonAdminTitle\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"conversionWizardWhatChangesTitle\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"deleteCustomRoleModalHeader\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"deleteGroupQuestion\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"deleteRole\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"deleteRoleConfirm\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"deleteRoleQuestion\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"exitItemAdding\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"inheritedFromPopoverHeader\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"removeGroupFromOrganizationConfirmTitle\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"removeGroupFromWorkspaceConfirmTitle\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"removeMembersQuestion\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"removeRoleQuestion\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"totalAccountAvailability\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F).",
+        "\"workspaceNamingGuidelines\": a regular space precedes : ; ! ? or » (or follows «), so the line can break before the punctuation. Use a non-breaking space (U+00A0, or narrow U+202F)."
+      ],
+      "pullRequestBodyDigest": "0a3c9fa33a21beeefc47156d9f73cb0c43535ff20d69f1baa89ef4c8f055afaf",
+      "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2543",
+      "pullRequestBranch": "i18n/phrase-ff28275c1173ece0-fr",
+      "pullRequestBatchKey": "ff28275c1173ece0cdf116972cb61f8b274417c34d0ada74c5498a43279b5a09",
+      "pullRequestAssigneesPending": true,
+      "toolingCommitSha": "3c518aec1210dfba3e0334efecdf5e494af30463"
     },
     "ja": {
       "phase": "pr-created",
