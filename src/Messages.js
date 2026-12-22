@@ -3860,14 +3860,14 @@ export default defineMessages({
   },
   conversionWizardRemediationPlansTitle: {
     id: 'conversionWizardRemediationPlansTitle',
-    description: 'Legacy remediation plans will be deleted section title',
+    description: 'Legacy remediation plans will be deleted notice title',
     defaultMessage: 'Legacy remediation plans will be deleted',
   },
   conversionWizardRemediationPlansWarning: {
     id: 'conversionWizardRemediationPlansWarning',
     description: 'Remediation plans warning paragraph',
     defaultMessage:
-      'Once you proceed with this conversion, all existing remediation plans across your organization will be deleted. Please ensure your teams have executed or downloaded any active plans before continuing.',
+      'Once you proceed with this conversion, all existing remediation plans across your organization will become permanently inaccessible and will be deleted. Please ensure your teams have executed or downloaded any active plans before continuing.',
   },
   conversionWizardRemediationPlansNew: {
     id: 'conversionWizardRemediationPlansNew',

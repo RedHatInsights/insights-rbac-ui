@@ -138,7 +138,7 @@ export const Default: Story = {
       await expect(wizard.findByRole('heading', { name: 'During conversion a workspace hierarchy will be created' })).resolves.toBeInTheDocument();
       await expect(wizard.findByRole('heading', { name: 'How permissions change' })).resolves.toBeInTheDocument();
       await expect(wizard.findByRole('heading', { name: 'How role bindings work' })).resolves.toBeInTheDocument();
-      await expect(wizard.findByRole('heading', { name: 'Legacy remediation plans will be deleted' })).resolves.toBeInTheDocument();
+      await expect(wizard.findByRole('heading', { name: /Legacy remediation plans will be deleted/ })).resolves.toBeInTheDocument();
 
       // Verify introduction text is present
       await expect(wizard.findByText(/new access management model replaces the legacy User Access feature/)).resolves.toBeInTheDocument();

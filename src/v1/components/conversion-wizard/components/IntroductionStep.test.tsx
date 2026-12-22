@@ -17,7 +17,11 @@ describe('IntroductionStep', () => {
     expect(screen.getByRole('heading', { name: 'During conversion a workspace hierarchy will be created' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How permissions change' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How role bindings work' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Legacy remediation plans will be deleted' })).toBeInTheDocument();
+    // RHCLOUD-53956: now a warning notice at the top of the step, not a section at the bottom.
+    // PatternFly prefixes an alert's title ("Warning alert: ..."), hence the regex.
+    const remediationTitle = screen.getByRole('heading', { name: /Legacy remediation plans will be deleted/ });
+    expect(remediationTitle).toBeInTheDocument();
+    expect(remediationTitle.closest('.pf-v6-c-alert')).not.toBeNull();
   });
 
   it('renders workspace hierarchy description list items', () => {
