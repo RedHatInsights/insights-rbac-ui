@@ -9,7 +9,9 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import messages from '../../../../../../Messages';
 import { ExternalLink } from '../../../../../../shared/components/navigation/ExternalLink';
+import { useAppServices } from '../../../../../../shared/contexts/ServiceContext';
 import { type ServiceAccount, ServiceAccountsList } from './ServiceAccountsList';
+import { OnPremServiceAccountsList, type ServiceAccountPickerRow } from './OnPremServiceAccountsList';
 
 interface SetServiceAccountProps {
   name: string;
@@ -19,7 +21,12 @@ export const SetServiceAccounts: React.FunctionComponent<SetServiceAccountProps>
   const { input } = useFieldApi({ name });
   const intl = useIntl();
   const formOptions = useFormApi();
-  const [selectedAccounts, setSelectedAccounts] = useState<ServiceAccount[]>(formOptions.getState().values['service-accounts-list'] || []);
+  // On-prem, Mini lists service accounts by username (ServiceAccountPickerRow);
+  // elsewhere they come from SSO (ServiceAccount). Both carry the add-call id in uuid.
+  const { onPremServiceAccounts } = useAppServices();
+  const [selectedAccounts, setSelectedAccounts] = useState<Array<ServiceAccount | ServiceAccountPickerRow>>(
+    formOptions.getState().values['service-accounts-list'] || [],
+  );
 
   useEffect(() => {
     input.onChange(selectedAccounts);
@@ -33,21 +40,30 @@ export const SetServiceAccounts: React.FunctionComponent<SetServiceAccountProps>
           <StackItem>
             <Content>
               {intl.formatMessage(messages.addServiceAccountsToGroupDescription)}
-              <Alert
-                className="pf-v6-u-mt-sm rbac-service-accounts-alert"
-                variant="info"
-                component="span"
-                isInline
-                isPlain
-                title={intl.formatMessage(messages.visitServiceAccountsPage, {
-                  link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
-                })}
-              />
+              {!onPremServiceAccounts && (
+                <Alert
+                  className="pf-v6-u-mt-sm rbac-service-accounts-alert"
+                  variant="info"
+                  component="span"
+                  isInline
+                  isPlain
+                  title={intl.formatMessage(messages.visitServiceAccountsPage, {
+                    link: <ExternalLink to="/service-accounts">{intl.formatMessage(messages.serviceAccountsPage)}</ExternalLink>,
+                  })}
+                />
+              )}
             </Content>
           </StackItem>
           <StackItem>
             <FormGroup fieldId="select-service-accounts">
-              <ServiceAccountsList initialSelectedServiceAccounts={selectedAccounts} onSelect={setSelectedAccounts} />
+              {onPremServiceAccounts ? (
+                <OnPremServiceAccountsList
+                  initialSelectedServiceAccounts={selectedAccounts as ServiceAccountPickerRow[]}
+                  onSelect={setSelectedAccounts}
+                />
+              ) : (
+                <ServiceAccountsList initialSelectedServiceAccounts={selectedAccounts as ServiceAccount[]} onSelect={setSelectedAccounts} />
+              )}
             </FormGroup>
           </StackItem>
         </Stack>

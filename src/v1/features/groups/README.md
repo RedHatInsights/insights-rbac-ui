@@ -21,7 +21,7 @@ All data fetching uses hooks from `src/data/queries/groups.ts`. See `groupsKeys`
 
 The expanded Members count on on-prem lists both users and service accounts. The group detail tabs provide separate management actions for each type.
 
-On-prem, `?service_account=<username>` limits the list to that account's groups. Name filtering, Edit, and Delete keep the scope; "View all groups" clears it. Only org admins can add or remove service accounts, and the bootstrap group that grants the reporting service accounts (a `system` group in Mini) is read-only.
+On-prem, `?service_account=<username>` limits the list to that account's groups. Name filtering, Edit, and Delete keep the scope; "View all groups" clears it. Only org admins can add or remove service accounts, and the bootstrap group that grants the reporting service accounts (a `system` group in Mini) is read-only. The Create group wizard's service-accounts step uses the same on-prem picker as the group's Add service account dialog (rbac-mini's accounts, by username, no SSO columns or Service Accounts page link); the wizard adds the selected accounts after creating the group, and Review lists them by username.
 
 ## Constraints
 

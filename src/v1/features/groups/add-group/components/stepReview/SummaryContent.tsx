@@ -32,8 +32,10 @@ interface SelectedUser {
 
 interface SelectedServiceAccount {
   uuid?: string;
-  clientId: string;
+  clientId?: string;
   name?: string;
+  // On-prem rows (ServiceAccountPickerRow) carry only uuid and label (the username).
+  label?: string;
 }
 
 export const SummaryContent: React.FC<SummaryContentProps> = () => {
@@ -111,7 +113,7 @@ export const SummaryContent: React.FC<SummaryContentProps> = () => {
                 {selectedServiceAccounts && selectedServiceAccounts.length > 0 ? (
                   <ul style={{ margin: 0, paddingLeft: '1rem' }}>
                     {selectedServiceAccounts.map((sa: SelectedServiceAccount) => (
-                      <li key={sa.uuid || sa.clientId}>{sa.name || sa.clientId}</li>
+                      <li key={sa.uuid || sa.clientId}>{sa.name || sa.clientId || sa.label}</li>
                     ))}
                   </ul>
                 ) : (

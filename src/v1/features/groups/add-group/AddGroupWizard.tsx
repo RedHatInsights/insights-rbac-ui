@@ -1,4 +1,3 @@
-import { useAppServices } from '../../../../shared/contexts/ServiceContext';
 import React, { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 
@@ -29,10 +28,9 @@ export const AddGroupWizard: React.FC<AddGroupWizardProps> = () => {
   const createGroupMutation = useCreateGroupMutation();
   const addServiceAccountsMutation = useAddServiceAccountsToGroupMutation();
 
-  // Feature flags for wizard configuration
-  const supportsServiceAccounts = useServiceAccountsFlag();
-  const { onPremServiceAccounts } = useAppServices();
-  const enableServiceAccounts = supportsServiceAccounts && !onPremServiceAccounts;
+  // Feature flags for wizard configuration. useServiceAccountsFlag is also true
+  // on-prem, where the step lists Mini's service accounts (SetServiceAccounts).
+  const enableServiceAccounts = useServiceAccountsFlag();
 
   const enableWorkspaces = useWorkspacesFlag('m5'); // Master flag
 
@@ -104,7 +102,8 @@ export const AddGroupWizard: React.FC<AddGroupWizardProps> = () => {
       if (serviceAccounts && serviceAccounts.length > 0) {
         await addServiceAccountsMutation.mutateAsync({
           groupId: createdGroup.uuid,
-          // ServiceAccount has uuid (which is clientId) - mutation expects string array of clientIds
+          // uuid is the SSO clientId, or on-prem the service account's username
+          // (ServiceAccountPickerRow), which is what each environment's add call takes.
           serviceAccounts: serviceAccounts.map((sa) => sa.uuid),
         });
       }
