@@ -311,7 +311,8 @@
       "toolingCommitSha": "cb858aa22c7efa582e776356a5472add9ca9de7d",
       "pullRequestAssignees": [
         "InsaneZein"
-      ]
+      ],
+      "pullRequestSupersededCheckedAt": "2026-12-22T05:27:26.943Z"
     },
     "ko": {
       "phase": "pr-created",
