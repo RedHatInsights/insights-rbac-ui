@@ -43,6 +43,11 @@ export const schemaBuilder = (intl: IntlShape): ConversionWizardSchema => {
         // (Letting the wizard own it instead and dropping the modal's is not an option: the wizard
         // returns null on its first render, leaving the modal's focus trap with nothing tabbable.)
         hideClose: true,
+        // RHCLOUD-53957: the conversion cannot be undone, so the primary action names it
+        // rather than saying "Submit" (the data-driven-forms pf4 default).
+        buttonLabels: {
+          submit: intl.formatMessage(messages.conversionWizardConvertNow),
+        },
         title: WIZARD_TITLE,
         fields: [
           {

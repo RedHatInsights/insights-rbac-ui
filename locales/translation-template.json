@@ -656,7 +656,7 @@
     "description": "Confirm conversion action item 4"
   },
   "conversionWizardConfirmCheckbox": {
-    "defaultMessage": "Yes, convert to workspace-based access management.",
+    "defaultMessage": "Yes, convert to workspace-based access management",
     "description": "Confirm conversion checkbox label"
   },
   "conversionWizardConfirmConversionTitle": {
@@ -678,6 +678,10 @@
   "conversionWizardConversionPermanentTitle": {
     "defaultMessage": "Conversion is permanent",
     "description": "Warning banner title for confirm conversion step"
+  },
+  "conversionWizardConvertNow": {
+    "defaultMessage": "Convert now",
+    "description": "Primary action on the confirm conversion step"
   },
   "conversionWizardConvertingLabel": {
     "defaultMessage": "Converting organization",
@@ -704,12 +708,12 @@
     "description": "Default Access description"
   },
   "conversionWizardDefaultAdminAccess": {
-    "defaultMessage": "Default Admin access",
-    "description": "Default Admin access term"
+    "defaultMessage": "Default Admin Access",
+    "description": "Default Admin Access term"
   },
   "conversionWizardDefaultAdminAccessDesc": {
     "defaultMessage": "Scoped to root workspace (all workspaces)",
-    "description": "Default Admin access description"
+    "description": "Default Admin Access description"
   },
   "conversionWizardDefaultWorkspace": {
     "defaultMessage": "Default workspace",

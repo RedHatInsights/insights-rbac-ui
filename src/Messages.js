@@ -3762,12 +3762,12 @@ export default defineMessages({
   },
   conversionWizardDefaultAdminAccess: {
     id: 'conversionWizardDefaultAdminAccess',
-    description: 'Default Admin access term',
-    defaultMessage: 'Default Admin access',
+    description: 'Default Admin Access term',
+    defaultMessage: 'Default Admin Access',
   },
   conversionWizardDefaultAdminAccessDesc: {
     id: 'conversionWizardDefaultAdminAccessDesc',
-    description: 'Default Admin access description',
+    description: 'Default Admin Access description',
     defaultMessage: 'Scoped to root workspace (all workspaces)',
   },
   conversionWizardDefaultAccess: {
@@ -4056,10 +4056,15 @@ export default defineMessages({
     description: 'Confirm conversion question',
     defaultMessage: 'Are you sure you wish to move forward with this conversion?',
   },
+  conversionWizardConvertNow: {
+    id: 'conversionWizardConvertNow',
+    description: 'Primary action on the confirm conversion step',
+    defaultMessage: 'Convert now',
+  },
   conversionWizardConfirmCheckbox: {
     id: 'conversionWizardConfirmCheckbox',
     description: 'Confirm conversion checkbox label',
-    defaultMessage: 'Yes, convert to workspace-based access management.',
+    defaultMessage: 'Yes, convert to workspace-based access management',
   },
   conversionWizardCheckboxValidationError: {
     id: 'conversionWizardCheckboxValidationError',

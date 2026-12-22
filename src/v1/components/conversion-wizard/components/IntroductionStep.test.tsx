@@ -39,7 +39,7 @@ describe('IntroductionStep', () => {
   it('renders permissions change description list items', () => {
     renderWithIntl(<IntroductionStep />);
 
-    expect(screen.getByText('Default Admin access')).toBeInTheDocument();
+    expect(screen.getByText('Default Admin Access')).toBeInTheDocument();
     expect(screen.getByText('Scoped to root workspace (all workspaces)')).toBeInTheDocument();
 
     expect(screen.getByText('Default Access')).toBeInTheDocument();
