@@ -7,7 +7,8 @@ import { createV1Handlers } from '../../v1/data/mocks/handlers';
 import { DEFAULT_V1_ROLES } from '../../v1/data/mocks/seed';
 import { clickTab, confirmDestructiveModal, waitForContentReady, waitForModal, waitForModalClose } from '../../test-utils/interactionHelpers';
 import { ENVIRONMENTS } from '../_shared/environments';
-import { Story, TEST_TIMEOUTS, meta, navigateToPage, resetStoryState } from './_v1OrgAdminSetup';
+import { Story, TEST_TIMEOUTS, meta, navigateToPage, resetStoryState, verifySuccessNotification } from './_v1OrgAdminSetup';
+import { fillAddGroupWizardForm } from '../../v1/features/groups/add-group/AddGroupWizard.helpers';
 
 // On-prem, the host passes onPremServiceAccounts to Iam: service accounts are rbac-mini
 // principals of type service-account, and only org admins may change their group membership.
@@ -132,6 +133,48 @@ export const ServiceAccountMembershipJourney: Story = {
       // Wait for the loaded result: an absent link alone also passes while the list is loading.
       await expect(canvas.findByText('This service account belongs to no groups')).resolves.toBeVisible();
       expect(canvas.queryByRole('link', { name: GROUP_ENGINEERING.name })).not.toBeInTheDocument();
+    });
+  },
+};
+
+const NEW_GROUP_NAME = 'Billing exporters';
+
+export const CreateGroupWithServiceAccountJourney: Story = {
+  name: 'Create a group with a service account in the wizard',
+  args: { initialRoute: '/iam/user-access/groups' },
+  play: async ({ canvasElement, step, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup({ delay: args.typingDelay ?? 30 });
+
+    await step('Reset state', async () => {
+      await resetStoryState(onPremDb);
+      addMembersSpy.mockClear();
+      removeMembersSpy.mockClear();
+      await waitForContentReady(canvasElement);
+    });
+
+    await step('Open the Create group wizard', async () => {
+      await user.click(await canvas.findByRole('button', { name: /create group/i }, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }));
+      await waitForModal();
+    });
+
+    // COST-8769: on-prem the wizard has a service-accounts step listing rbac-mini's
+    // accounts by username, and Review shows the selected account.
+    await step('Pick the exporter on the service-accounts step and submit', async () => {
+      await fillAddGroupWizardForm({ name: NEW_GROUP_NAME, serviceAccountName: EXPORTER }, undefined, false, user, step);
+      await waitForModalClose();
+    });
+
+    await step('The new group was created with the exporter as a member', async () => {
+      await verifySuccessNotification();
+      await waitFor(() => expect(addMembersSpy).toHaveBeenCalledWith(expect.any(String), { usernames: [EXPORTER] }));
+      await expect(canvas.findByRole('link', { name: NEW_GROUP_NAME })).resolves.toBeVisible();
+    });
+
+    await step("The exporter's scoped Groups view lists the new group", async () => {
+      await navigateToPage(user, canvas, 'Users');
+      await openScopedGroups(user, canvas, EXPORTER);
+      await expect(canvas.findByRole('link', { name: NEW_GROUP_NAME })).resolves.toBeVisible();
     });
   },
 };

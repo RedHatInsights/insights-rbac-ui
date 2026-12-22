@@ -1,6 +1,13 @@
 import type { UserEvent } from '@testing-library/user-event';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
-import { clearAndType, clickWizardNext, selectNthCheckbox, waitForModal, waitForModalClose } from '../../../../test-utils/interactionHelpers';
+import {
+  clearAndType,
+  clickWizardNext,
+  selectNthCheckbox,
+  selectTableRow,
+  waitForModal,
+  waitForModalClose,
+} from '../../../../test-utils/interactionHelpers';
 import { type StepFn, TEST_TIMEOUTS, noopStep } from '../../../../test-utils/testUtils';
 
 export interface GroupFormData {
@@ -9,6 +16,8 @@ export interface GroupFormData {
   selectRoles?: boolean;
   selectUsers?: boolean;
   selectServiceAccounts?: boolean;
+  /** Select this service account by its row (on-prem lists them by username) and expect it on Review. */
+  serviceAccountName?: string;
 }
 
 export interface APISpies {
@@ -103,7 +112,9 @@ export async function fillAddGroupWizardForm(
 
     if (!hasStep) return;
 
-    if (data.selectServiceAccounts) {
+    if (data.serviceAccountName) {
+      await selectTableRow(user, dialog, data.serviceAccountName);
+    } else if (data.selectServiceAccounts) {
       await selectNthCheckbox(user, dialog, 0, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT });
     }
     await clickWizardNext(user, dialog);
@@ -118,8 +129,9 @@ export async function fillAddGroupWizardForm(
     );
 
     await waitFor(() => {
-      expect(dialog.getByText(data.name)).toBeInTheDocument();
-      if (data.description) expect(dialog.getByText(data.description)).toBeInTheDocument();
+      expect(dialog.queryByText(data.name)).toBeInTheDocument();
+      if (data.description) expect(dialog.queryByText(data.description)).toBeInTheDocument();
+      if (data.serviceAccountName) expect(dialog.queryByText(data.serviceAccountName)).toBeInTheDocument();
     });
 
     const buttons = dialog.queryAllByRole('button');
