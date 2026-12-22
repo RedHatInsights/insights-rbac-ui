@@ -247,10 +247,18 @@
       "phase": "pending"
     },
     "ja": {
-      "phase": "exporting",
+      "phase": "pr-created",
       "toolingCommitShas": [
         "c6efac559674d24e9db34d0f8cbbc0e18ce14211"
-      ]
+      ],
+      "validationErrors": [],
+      "validationWarnings": [],
+      "pullRequestBodyDigest": "15c4fdbbdf9c1685792a67d5751ca52d450fe5a8c9d270f07dc22e790476ce17",
+      "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2544",
+      "pullRequestBranch": "i18n/phrase-3f77903e250ff949-ja",
+      "pullRequestBatchKey": "3f77903e250ff949f340e28194aa6875e1e4f264c46052e49bf4bac7db51d474",
+      "pullRequestAssigneesPending": true,
+      "toolingCommitSha": "c6efac559674d24e9db34d0f8cbbc0e18ce14211"
     },
     "ko": {
       "phase": "pending"
