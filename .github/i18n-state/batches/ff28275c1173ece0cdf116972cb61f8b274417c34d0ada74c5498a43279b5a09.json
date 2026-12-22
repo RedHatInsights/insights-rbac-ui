@@ -389,7 +389,8 @@
       "pullRequestAssignees": [
         "InsaneZein"
       ],
-      "pullRequestSupersededCheckedAt": "2026-12-22T12:31:00.581Z"
+      "pullRequestSupersededCheckedAt": "2026-12-22T12:31:00.581Z",
+      "pullRequestSupersededNoticePosted": true
     }
   },
   "importAsyncRequestId": "1948047528"
