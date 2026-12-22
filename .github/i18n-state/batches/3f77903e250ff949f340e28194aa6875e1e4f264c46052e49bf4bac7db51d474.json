@@ -266,10 +266,18 @@
       "phase": "pending"
     },
     "zh_cn": {
-      "phase": "exporting",
+      "phase": "pr-created",
       "toolingCommitShas": [
         "7aede16e08bfd7d423fbcf31d81820efe286367f"
-      ]
+      ],
+      "validationErrors": [],
+      "validationWarnings": [],
+      "pullRequestBodyDigest": "542c573ea6973db7924c9bd6fbb28d47ba73faa2ae8b59ba5a4e55f2b89e1083",
+      "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2545",
+      "pullRequestBranch": "i18n/phrase-3f77903e250ff949-zh-CN",
+      "pullRequestBatchKey": "3f77903e250ff949f340e28194aa6875e1e4f264c46052e49bf4bac7db51d474",
+      "pullRequestAssigneesPending": true,
+      "toolingCommitSha": "7aede16e08bfd7d423fbcf31d81820efe286367f"
     }
   },
   "importAsyncRequestId": "1961191158"
