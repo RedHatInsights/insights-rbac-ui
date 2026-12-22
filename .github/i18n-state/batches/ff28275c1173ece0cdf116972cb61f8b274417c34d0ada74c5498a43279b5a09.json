@@ -388,7 +388,8 @@
       "toolingCommitSha": "9f58cbe367bb26344672b1e6b2d92d9e8d809008",
       "pullRequestAssignees": [
         "InsaneZein"
-      ]
+      ],
+      "pullRequestSupersededCheckedAt": "2026-12-22T12:31:00.581Z"
     }
   },
   "importAsyncRequestId": "1948047528"
