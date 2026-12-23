@@ -337,15 +337,12 @@
       "validationErrors": [
         "ICU argument mismatches: \"deleteCustomRoleModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"deleteUserGroupModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"deleteWorkspaceModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"removeServiceAccountsText\": source [count, group, name], target [count, group] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content)"
       ],
-      "validationWarnings": [
-        "\"deleteCustomRoleModalBody\": particle \"를\" follows a runtime value, but its form depends on whether that value ends in a consonant. Use a combined form such as \"을(를)\", \"이(가)\", \"은(는)\", \"(으)로\", or rephrase.",
-        "\"deleteUserGroupModalBody\": particle \"를\" follows a runtime value, but its form depends on whether that value ends in a consonant. Use a combined form such as \"을(를)\", \"이(가)\", \"은(는)\", \"(으)로\", or rephrase."
-      ],
-      "pullRequestBodyDigest": "ddb09a24418f115ab60326183e61ff3b701cc805914f057035c3eb7400cee64b",
+      "validationWarnings": [],
+      "pullRequestBodyDigest": "bb82594c21b74fde1f81d819d3f42295ea78f804f62a60259a5340c7d76a4e4c",
       "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2499",
       "pullRequestBranch": "i18n/phrase-1967d67c222f7660-ko",
       "pullRequestBatchKey": "1967d67c222f7660050238b446579d1e2427f17dfac994fd9353971c15fa55a9",
-      "toolingCommitSha": "cc15722f0eff77f0cb0c455989d7b24f46c8f133",
+      "toolingCommitSha": "328e40d94000eb81b06046f44da3276a1dc6f15a",
       "pullRequestSupersededCheckedAt": "2026-12-23T12:30:14.127Z"
     },
     "zh_cn": {
