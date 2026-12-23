@@ -3762,12 +3762,12 @@ export default defineMessages({
   },
   conversionWizardDefaultAdminAccess: {
     id: 'conversionWizardDefaultAdminAccess',
-    description: 'Default Admin access term',
-    defaultMessage: 'Default Admin access',
+    description: 'Default Admin Access term',
+    defaultMessage: 'Default Admin Access',
   },
   conversionWizardDefaultAdminAccessDesc: {
     id: 'conversionWizardDefaultAdminAccessDesc',
-    description: 'Default Admin access description',
+    description: 'Default Admin Access description',
     defaultMessage: 'Scoped to root workspace (all workspaces)',
   },
   conversionWizardDefaultAccess: {
@@ -3860,14 +3860,14 @@ export default defineMessages({
   },
   conversionWizardRemediationPlansTitle: {
     id: 'conversionWizardRemediationPlansTitle',
-    description: 'Legacy remediation plans will be deleted section title',
+    description: 'Legacy remediation plans will be deleted notice title',
     defaultMessage: 'Legacy remediation plans will be deleted',
   },
   conversionWizardRemediationPlansWarning: {
     id: 'conversionWizardRemediationPlansWarning',
     description: 'Remediation plans warning paragraph',
     defaultMessage:
-      'Once you proceed with this conversion, all existing remediation plans across your organization will be deleted. Please ensure your teams have executed or downloaded any active plans before continuing.',
+      'Once you proceed with this conversion, all existing remediation plans across your organization will become permanently inaccessible and will be deleted. Please ensure your teams have executed or downloaded any active plans before continuing.',
   },
   conversionWizardRemediationPlansNew: {
     id: 'conversionWizardRemediationPlansNew',
@@ -4056,10 +4056,15 @@ export default defineMessages({
     description: 'Confirm conversion question',
     defaultMessage: 'Are you sure you wish to move forward with this conversion?',
   },
+  conversionWizardConvertNow: {
+    id: 'conversionWizardConvertNow',
+    description: 'Primary action on the confirm conversion step',
+    defaultMessage: 'Convert now',
+  },
   conversionWizardConfirmCheckbox: {
     id: 'conversionWizardConfirmCheckbox',
     description: 'Confirm conversion checkbox label',
-    defaultMessage: 'Yes, convert to workspace-based access management.',
+    defaultMessage: 'Yes, convert to workspace-based access management',
   },
   conversionWizardCheckboxValidationError: {
     id: 'conversionWizardCheckboxValidationError',

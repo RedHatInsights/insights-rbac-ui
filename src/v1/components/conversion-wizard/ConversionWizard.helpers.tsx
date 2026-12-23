@@ -43,7 +43,7 @@ export const CHECKLIST_LABELS = [
 ];
 
 /**
- * The wizard's forward control: labelled "Next" on the first three steps and "Submit" on the last,
+ * The wizard's forward control: labelled "Next" on the first three steps and "Convert now" on the last,
  * but the same button either way — the one whose disabled state does all of the gating.
  */
 export function wizardNextButton(wizard: ScopedQueries): HTMLElement {
@@ -51,7 +51,7 @@ export function wizardNextButton(wizard: ScopedQueries): HTMLElement {
 }
 
 export function wizardSubmitButton(wizard: ScopedQueries): HTMLElement {
-  return wizard.getByRole('button', { name: /^submit$/i });
+  return wizard.getByRole('button', { name: new RegExp(`^${messages.conversionWizardConvertNow.defaultMessage}$`, 'i') });
 }
 
 /**
@@ -60,7 +60,7 @@ export function wizardSubmitButton(wizard: ScopedQueries): HTMLElement {
  */
 export async function waitForWizardAdvanceState(wizard: ScopedQueries, state: 'enabled' | 'disabled'): Promise<void> {
   await waitFor(() => {
-    const button = wizard.queryByRole('button', { name: /^(next|submit)$/i });
+    const button = wizard.queryByRole('button', { name: new RegExp(`^(next|${messages.conversionWizardConvertNow.defaultMessage})$`, 'i') });
     expect(button).toBeInTheDocument();
     if (state === 'enabled') {
       expect(button).toBeEnabled();
