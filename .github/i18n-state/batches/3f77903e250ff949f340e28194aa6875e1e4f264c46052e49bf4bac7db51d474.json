@@ -294,7 +294,8 @@
     "zh_cn": {
       "phase": "pr-created",
       "toolingCommitShas": [
-        "7aede16e08bfd7d423fbcf31d81820efe286367f"
+        "7aede16e08bfd7d423fbcf31d81820efe286367f",
+        "06eeffdb9cb48f295f8c30521496f21a2ea93710"
       ],
       "validationErrors": [],
       "validationWarnings": [],
