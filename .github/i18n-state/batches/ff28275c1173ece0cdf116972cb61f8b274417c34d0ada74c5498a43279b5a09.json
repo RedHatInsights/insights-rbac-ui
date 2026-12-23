@@ -372,7 +372,8 @@
       "toolingCommitSha": "0fe34d780c14f6ca969d21222fef6fbb738a3ed9",
       "pullRequestAssignees": [
         "InsaneZein"
-      ]
+      ],
+      "pullRequestSupersededCheckedAt": "2026-12-23T05:26:55.400Z"
     },
     "zh_cn": {
       "phase": "pr-created",
