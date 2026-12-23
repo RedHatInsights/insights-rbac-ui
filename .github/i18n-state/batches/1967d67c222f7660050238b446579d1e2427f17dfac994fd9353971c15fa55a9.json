@@ -350,7 +350,8 @@
     "zh_cn": {
       "phase": "pr-created",
       "toolingCommitShas": [
-        "efdf68037bbdf2ce49ed23108b30b40a31df345f"
+        "efdf68037bbdf2ce49ed23108b30b40a31df345f",
+        "b439046e300aba3470e24cce06ff9f3a6cf245a8"
       ],
       "validationErrors": [
         "ICU argument mismatches: \"deleteCustomRoleModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"deleteUserGroupModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"deleteWorkspaceModalBody\": source [count, name], target [count] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content), \"removeServiceAccountsText\": source [count, group, name], target [count, group] (source renders {name} only in the \"one\" branch of plural {count}, which can be dropped in locales without that category; use an exact \"=N\" source branch for count-specific content)"
