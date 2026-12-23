@@ -338,15 +338,13 @@
       ],
       "validationWarnings": [
         "\"deleteCustomRoleModalBody\": particle \"를\" follows a runtime value, but its form depends on whether that value ends in a consonant. Use a combined form such as \"을(를)\", \"이(가)\", \"은(는)\", \"(으)로\", or rephrase.",
-        "\"deleteUserGroupModalBody\": particle \"를\" follows a runtime value, but its form depends on whether that value ends in a consonant. Use a combined form such as \"을(를)\", \"이(가)\", \"은(는)\", \"(으)로\", or rephrase.",
-        "\"filterMatchesNoFilters\": particle \"과\" follows a runtime value, but its form depends on whether that value ends in a consonant. Use a combined form such as \"을(를)\", \"이(가)\", \"은(는)\", \"(으)로\", or rephrase.",
-        "\"filterMatchesNoItems\": particle \"과\" follows a runtime value, but its form depends on whether that value ends in a consonant. Use a combined form such as \"을(를)\", \"이(가)\", \"은(는)\", \"(으)로\", or rephrase."
+        "\"deleteUserGroupModalBody\": particle \"를\" follows a runtime value, but its form depends on whether that value ends in a consonant. Use a combined form such as \"을(를)\", \"이(가)\", \"은(는)\", \"(으)로\", or rephrase."
       ],
-      "pullRequestBodyDigest": "d9799de1bf2625c57c99c4f06d0eeba3c247429b84bae55a1f29028ade0c4cda",
+      "pullRequestBodyDigest": "ddb09a24418f115ab60326183e61ff3b701cc805914f057035c3eb7400cee64b",
       "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2499",
       "pullRequestBranch": "i18n/phrase-1967d67c222f7660-ko",
       "pullRequestBatchKey": "1967d67c222f7660050238b446579d1e2427f17dfac994fd9353971c15fa55a9",
-      "toolingCommitSha": "6719e55449ac6d2264fbb6e827e6bfd38a87754f",
+      "toolingCommitSha": "cc15722f0eff77f0cb0c455989d7b24f46c8f133",
       "pullRequestSupersededCheckedAt": "2026-12-23T05:25:40.709Z"
     },
     "zh_cn": {
