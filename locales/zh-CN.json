@@ -515,7 +515,7 @@
   "overviewHeroListItem1": "通过组织角色而不是单独为用户分配权限来控制用户访问权限",
   "overviewHeroListItem2": "创建包含角色及其相应权限的组",
   "overviewHeroListItem3": "将用户分配到这些组，允许他们继承与其组角色关联的权限。",
-  "overviewHeroSubtitle": "Red Hat 混合云控制台采用基于角色的访问控制 (RBAC)。",
+  "overviewHeroSubtitle": "红帽混合云控制台采用基于角色的访问控制 (RBAC)。",
   "overviewHeroTitle": "开始使用用户访问权限",
   "overviewSubtitle": "使用用户访问权限简化组织用户和资源的访问管理，以确保对权限和授权进行安全高效的控制。",
   "overviewSupportingFeaturesSubtitle1": "默认访问组包含组织中所有已验证用户。这些用户会自动继承一系列预定义角色。默认管理员访问组仅限于组织中的组织管理员用户。",
