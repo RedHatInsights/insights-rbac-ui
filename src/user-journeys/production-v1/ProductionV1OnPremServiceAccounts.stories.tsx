@@ -7,6 +7,7 @@ import { createV1Handlers } from '../../v1/data/mocks/handlers';
 import { DEFAULT_V1_ROLES } from '../../v1/data/mocks/seed';
 import {
   clickTab,
+  clickWizardNext,
   confirmDestructiveModal,
   waitForContentReady,
   waitForModal,
@@ -15,6 +16,7 @@ import {
 } from '../../test-utils/interactionHelpers';
 import { ENVIRONMENTS } from '../_shared/environments';
 import { Story, TEST_TIMEOUTS, meta, navigateToPage, resetStoryState, verifySuccessNotification } from './_v1OrgAdminSetup';
+import { clearAndType } from '../../test-utils/interactionHelpers';
 import { fillAddGroupWizardForm } from '../../v1/features/groups/add-group/AddGroupWizard.helpers';
 
 // On-prem, the host passes onPremServiceAccounts to Iam: service accounts are rbac-mini
@@ -227,6 +229,8 @@ export const CreateGroupServiceAccountAddFails: Story = {
     await step('A warning names the missing service accounts and the group opens on its Service accounts tab', async () => {
       await waitForNotification(/Group created without service accounts/);
       expect(within(document.body).queryByText(/Error creating group/)).not.toBeInTheDocument();
+      // The warning is the only report: the add mutation's own danger toast is suppressed.
+      expect(within(document.body).queryByText(/Failed adding service account/)).not.toBeInTheDocument();
       await expect(canvas.findByRole('heading', { name: PARTIAL_GROUP_NAME })).resolves.toBeVisible();
       await expect(canvas.findByRole('tab', { name: /service accounts/i, selected: true })).resolves.toBeVisible();
     });
@@ -287,5 +291,35 @@ export const DelegatedWriterRemoveUrlDenied: Story = {
     addMembersSpy.mockClear();
     removeMembersSpy.mockClear();
     await expectDialogDenied(canvasElement);
+  },
+};
+
+// rbac-mini lets only org admins change service-account membership, so the wizard
+// leaves out the service-accounts step for a delegated group writer.
+export const DelegatedWriterCreateGroupWithoutServiceAccounts: Story = {
+  name: 'Delegated group writer: the Create group wizard has no service-accounts step',
+  tags: ['perm:user-access-admin'],
+  args: { orgAdmin: false, initialRoute: '/iam/user-access/groups' },
+  parameters: delegatedWriter,
+  play: async ({ canvasElement, step, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup({ delay: args.typingDelay ?? 30 });
+
+    await step('Reset state', async () => {
+      await resetStoryState(onPremDb);
+      addMembersSpy.mockClear();
+      await waitForContentReady(canvasElement);
+    });
+
+    await step('Go from the members step straight to Review', async () => {
+      await user.click(await canvas.findByRole('button', { name: /create group/i }, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }));
+      const dialog = await waitForModal();
+      await clearAndType(user, () => dialog.getByRole('textbox', { name: /name/i }) as HTMLInputElement, 'Writers group');
+      await clickWizardNext(user, dialog, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }); // details -> roles
+      await clickWizardNext(user, dialog); // roles -> members
+      await clickWizardNext(user, dialog); // members -> review
+      await expect(dialog.findByRole('heading', { name: /review details/i })).resolves.toBeVisible();
+      expect(dialog.queryByText('Add service accounts')).not.toBeInTheDocument();
+    });
   },
 };
