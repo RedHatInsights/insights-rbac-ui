@@ -303,7 +303,7 @@
       "pullRequestUrl": "https://github.com/RedHatInsights/insights-rbac-ui/pull/2545",
       "pullRequestBranch": "i18n/phrase-3f77903e250ff949-zh-CN",
       "pullRequestBatchKey": "3f77903e250ff949f340e28194aa6875e1e4f264c46052e49bf4bac7db51d474",
-      "toolingCommitSha": "7aede16e08bfd7d423fbcf31d81820efe286367f",
+      "toolingCommitSha": "06eeffdb9cb48f295f8c30521496f21a2ea93710",
       "pullRequestAssignees": [
         "InsaneZein"
       ]
