@@ -5,7 +5,14 @@ import { DEFAULT_GROUPS, DEFAULT_USERS, GROUP_ENGINEERING } from '../../shared/d
 import { createV1MockDb } from '../../v1/data/mocks/db';
 import { createV1Handlers } from '../../v1/data/mocks/handlers';
 import { DEFAULT_V1_ROLES } from '../../v1/data/mocks/seed';
-import { clickTab, confirmDestructiveModal, waitForContentReady, waitForModal, waitForModalClose } from '../../test-utils/interactionHelpers';
+import {
+  clickTab,
+  confirmDestructiveModal,
+  waitForContentReady,
+  waitForModal,
+  waitForModalClose,
+  waitForNotification,
+} from '../../test-utils/interactionHelpers';
 import { ENVIRONMENTS } from '../_shared/environments';
 import { Story, TEST_TIMEOUTS, meta, navigateToPage, resetStoryState, verifySuccessNotification } from './_v1OrgAdminSetup';
 import { fillAddGroupWizardForm } from '../../v1/features/groups/add-group/AddGroupWizard.helpers';
@@ -175,6 +182,60 @@ export const CreateGroupWithServiceAccountJourney: Story = {
       await navigateToPage(user, canvas, 'Users');
       await openScopedGroups(user, canvas, EXPORTER);
       await expect(canvas.findByRole('link', { name: NEW_GROUP_NAME })).resolves.toBeVisible();
+    });
+  },
+};
+
+// Adding the service accounts fails after the group was created.
+const failingAddHandlers = [
+  ...createV1Handlers(onPremDb, {
+    groups: {
+      groupsForServiceAccount: (username) =>
+        onPremDb.groups.all().filter((group) => (onPremDb.groupServiceAccounts.get(group.uuid) ?? []).some((member) => member.username === username)),
+    },
+    groupMembers: { onAddMembers: addMembersSpy, onRemoveMembers: removeMembersSpy, addMembersErrorStatus: 500 },
+  }),
+  ...createInventoryHandlers(),
+];
+
+const PARTIAL_GROUP_NAME = 'Billing exporters (add fails)';
+
+export const CreateGroupServiceAccountAddFails: Story = {
+  name: 'Create group: adding the service account fails after the group exists',
+  args: { initialRoute: '/iam/user-access/groups' },
+  parameters: { msw: { handlers: failingAddHandlers } },
+  play: async ({ canvasElement, step, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup({ delay: args.typingDelay ?? 30 });
+
+    await step('Reset state', async () => {
+      await resetStoryState(onPremDb);
+      addMembersSpy.mockClear();
+      await waitForContentReady(canvasElement);
+    });
+
+    await step('Create the group with the exporter through the wizard', async () => {
+      await user.click(await canvas.findByRole('button', { name: /create group/i }, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }));
+      await waitForModal();
+      await fillAddGroupWizardForm({ name: PARTIAL_GROUP_NAME, serviceAccountName: EXPORTER }, undefined, false, user, step);
+      await waitForModalClose();
+    });
+
+    // The group exists, so the wizard must not report a failed creation (a retry
+    // would then be refused as a duplicate name): it warns and opens the group's
+    // Service accounts tab, where the accounts can be added again.
+    await step('A warning names the missing service accounts and the group opens on its Service accounts tab', async () => {
+      await waitForNotification(/Group created without service accounts/);
+      expect(within(document.body).queryByText(/Error creating group/)).not.toBeInTheDocument();
+      await expect(canvas.findByRole('heading', { name: PARTIAL_GROUP_NAME })).resolves.toBeVisible();
+      await expect(canvas.findByRole('tab', { name: /service accounts/i, selected: true })).resolves.toBeVisible();
+    });
+
+    await step('The group is listed on the Groups page', async () => {
+      // The group page has "Groups" in both the side nav and the breadcrumb.
+      const breadcrumb = await canvas.findByRole('navigation', { name: /breadcrumb/i });
+      await user.click(within(breadcrumb).getByRole('link', { name: 'Groups' }));
+      await expect(canvas.findByRole('link', { name: PARTIAL_GROUP_NAME })).resolves.toBeVisible();
     });
   },
 };

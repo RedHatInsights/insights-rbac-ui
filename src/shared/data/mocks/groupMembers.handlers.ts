@@ -18,6 +18,8 @@ export interface GroupMembersHandlerOptions {
   onAddMembers?: (...args: unknown[]) => void;
   onAddMembersWithRequest?: (request: Request, params: { groupId: string }) => void;
   onRemoveMembers?: (...args: unknown[]) => void;
+  /** When set, POST (add members) fails with this status; listing and removal still work. */
+  addMembersErrorStatus?: number;
   /** When provided, POST/DELETE sync the group's principalCount */
   groups?: MockCollection<Group>;
   /** When provided, POST looks up users by username to add full Principal objects */
@@ -95,6 +97,12 @@ export function createGroupMembersHandlers(
 
     http.post('*/api/rbac/v1/groups/:groupId/principals/', async ({ params, request }) => {
       await delay(networkDelay);
+      if (options.addMembersErrorStatus) {
+        return HttpResponse.json(
+          { errors: [{ detail: 'Simulated add-members failure', status: String(options.addMembersErrorStatus) }] },
+          { status: options.addMembersErrorStatus },
+        );
+      }
       const groupId = params.groupId as string;
       const url = new URL(request.url);
 

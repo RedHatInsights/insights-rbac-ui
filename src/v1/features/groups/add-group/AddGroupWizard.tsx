@@ -10,6 +10,7 @@ import useAppNavigate from '../../../../shared/hooks/useAppNavigate';
 import { useServiceAccountsFlag } from '../../../../capabilities/useServiceAccountsFlag';
 import { useWorkspacesFlag } from '../../../../capabilities/useWorkspacesFlag';
 import pathnames from '../../../utilities/pathnames';
+import messages from '../../../../Messages';
 import { AddGroupWizardContext } from './add-group-wizard-context';
 import { useAddNotification } from '@redhat-cloud-services/frontend-components-notifications/hooks';
 
@@ -98,14 +99,28 @@ export const AddGroupWizard: React.FC<AddGroupWizardProps> = () => {
         throw new Error('Group creation failed: No UUID returned.');
       }
 
-      // Handle service accounts separately (if enabled)
+      // Handle service accounts separately (if enabled). The group exists by now:
+      // if adding the accounts fails, say so (the mutation also reports the add
+      // error) and open the group's Service accounts tab to add them there,
+      // instead of reporting a failed group creation that a retry would duplicate.
       if (serviceAccounts && serviceAccounts.length > 0) {
-        await addServiceAccountsMutation.mutateAsync({
-          groupId: createdGroup.uuid,
-          // uuid is the SSO clientId, or on-prem the service account's username
-          // (ServiceAccountPickerRow), which is what each environment's add call takes.
-          serviceAccounts: serviceAccounts.map((sa) => sa.uuid),
-        });
+        try {
+          await addServiceAccountsMutation.mutateAsync({
+            groupId: createdGroup.uuid,
+            // uuid is the SSO clientId, or on-prem the service account's username
+            // (ServiceAccountPickerRow), which is what each environment's add call takes.
+            serviceAccounts: serviceAccounts.map((sa) => sa.uuid),
+          });
+        } catch (error) {
+          console.error('Group created, adding service accounts failed:', error);
+          addNotification({
+            variant: 'warning',
+            title: intl.formatMessage(messages.groupCreatedWithoutServiceAccountsTitle),
+            description: intl.formatMessage(messages.groupCreatedWithoutServiceAccountsDescription),
+          });
+          navigate(pathnames['group-detail-service-accounts'].link(createdGroup.uuid));
+          return;
+        }
       }
 
       // Success! Show notification
