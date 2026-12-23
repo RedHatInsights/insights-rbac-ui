@@ -1559,6 +1559,14 @@
     "defaultMessage": "You have successfully created a new group",
     "description": "Group created successfully message"
   },
+  "groupCreatedWithoutServiceAccountsDescription": {
+    "defaultMessage": "The group was created, but its service accounts could not be added. Add them from the group's Service accounts tab.",
+    "description": "Create group wizard: where to add the service accounts after adding them failed"
+  },
+  "groupCreatedWithoutServiceAccountsTitle": {
+    "defaultMessage": "Group created without service accounts",
+    "description": "Create group wizard: the group was created but adding its service accounts failed"
+  },
   "groupDefinition": {
     "defaultMessage": "Group definition",
     "description": "Group definition label"

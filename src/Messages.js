@@ -971,6 +971,16 @@ export default defineMessages({
     description: 'Visit service accounts page text',
     defaultMessage: 'To add, reset credentials, or delete service accounts visit the {link}.',
   },
+  groupCreatedWithoutServiceAccountsTitle: {
+    id: 'groupCreatedWithoutServiceAccountsTitle',
+    description: 'Create group wizard: the group was created but adding its service accounts failed',
+    defaultMessage: 'Group created without service accounts',
+  },
+  groupCreatedWithoutServiceAccountsDescription: {
+    id: 'groupCreatedWithoutServiceAccountsDescription',
+    description: 'Create group wizard: where to add the service accounts after adding them failed',
+    defaultMessage: "The group was created, but its service accounts could not be added. Add them from the group's Service accounts tab.",
+  },
   addServiceAccountsToGroupDescription: {
     id: 'addServiceAccountsToGroupDescription',
     description: 'Add service accounts to group description',

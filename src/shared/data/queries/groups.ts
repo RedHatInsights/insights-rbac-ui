@@ -906,13 +906,18 @@ interface AddServiceAccountsToGroupParams {
   serviceAccounts: string[]; // clientIds (SSO); Mini usernames on-prem
 }
 
+interface AddServiceAccountsToGroupOptions extends MutationOptions {
+  /** When true, onError skips the danger notification; the caller reports the failure. */
+  skipErrorNotification?: boolean;
+}
+
 /**
  * Add service accounts to a group.
  * Uses the stable V1 principals API with type: 'service-account'.
  * There is no V2 groups API yet — groups use V1 APIs.
  * Uses injected services from ServiceContext - works in both browser and CLI.
  */
-export function useAddServiceAccountsToGroupMutation(options?: MutationOptions) {
+export function useAddServiceAccountsToGroupMutation(options?: AddServiceAccountsToGroupOptions) {
   const { axios, notify, onPremServiceAccounts } = useAppServices();
   const groupsApi = createGroupsApi(axios);
   const queryClient = useMutationQueryClient(options?.queryClient);
@@ -954,6 +959,9 @@ export function useAddServiceAccountsToGroupMutation(options?: MutationOptions) 
       );
     },
     onError: (_, variables) => {
+      if (options?.skipErrorNotification) {
+        return;
+      }
       const multiple = variables.serviceAccounts.length > 1;
       notify(
         'danger',

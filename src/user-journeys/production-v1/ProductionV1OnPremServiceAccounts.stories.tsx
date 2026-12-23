@@ -5,9 +5,19 @@ import { DEFAULT_GROUPS, DEFAULT_USERS, GROUP_ENGINEERING } from '../../shared/d
 import { createV1MockDb } from '../../v1/data/mocks/db';
 import { createV1Handlers } from '../../v1/data/mocks/handlers';
 import { DEFAULT_V1_ROLES } from '../../v1/data/mocks/seed';
-import { clickTab, confirmDestructiveModal, waitForContentReady, waitForModal, waitForModalClose } from '../../test-utils/interactionHelpers';
+import {
+  clickTab,
+  clickWizardNext,
+  confirmDestructiveModal,
+  waitForContentReady,
+  waitForModal,
+  waitForModalClose,
+  waitForNotification,
+} from '../../test-utils/interactionHelpers';
 import { ENVIRONMENTS } from '../_shared/environments';
-import { Story, TEST_TIMEOUTS, meta, navigateToPage, resetStoryState } from './_v1OrgAdminSetup';
+import { Story, TEST_TIMEOUTS, meta, navigateToPage, resetStoryState, verifySuccessNotification } from './_v1OrgAdminSetup';
+import { clearAndType } from '../../test-utils/interactionHelpers';
+import { fillAddGroupWizardForm } from '../../v1/features/groups/add-group/AddGroupWizard.helpers';
 
 // On-prem, the host passes onPremServiceAccounts to Iam: service accounts are rbac-mini
 // principals of type service-account, and only org admins may change their group membership.
@@ -136,6 +146,104 @@ export const ServiceAccountMembershipJourney: Story = {
   },
 };
 
+const NEW_GROUP_NAME = 'Billing exporters';
+
+export const CreateGroupWithServiceAccountJourney: Story = {
+  name: 'Create a group with a service account in the wizard',
+  args: { initialRoute: '/iam/user-access/groups' },
+  play: async ({ canvasElement, step, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup({ delay: args.typingDelay ?? 30 });
+
+    await step('Reset state', async () => {
+      await resetStoryState(onPremDb);
+      addMembersSpy.mockClear();
+      removeMembersSpy.mockClear();
+      await waitForContentReady(canvasElement);
+    });
+
+    await step('Open the Create group wizard', async () => {
+      await user.click(await canvas.findByRole('button', { name: /create group/i }, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }));
+      await waitForModal();
+    });
+
+    // COST-8769: on-prem the wizard has a service-accounts step listing rbac-mini's
+    // accounts by username, and Review shows the selected account.
+    await step('Pick the exporter on the service-accounts step and submit', async () => {
+      await fillAddGroupWizardForm({ name: NEW_GROUP_NAME, serviceAccountName: EXPORTER }, undefined, false, user, step);
+      await waitForModalClose();
+    });
+
+    await step('The new group was created with the exporter as a member', async () => {
+      await verifySuccessNotification();
+      await waitFor(() => expect(addMembersSpy).toHaveBeenCalledWith(expect.any(String), { usernames: [EXPORTER] }));
+      await expect(canvas.findByRole('link', { name: NEW_GROUP_NAME })).resolves.toBeVisible();
+    });
+
+    await step("The exporter's scoped Groups view lists the new group", async () => {
+      await navigateToPage(user, canvas, 'Users');
+      await openScopedGroups(user, canvas, EXPORTER);
+      await expect(canvas.findByRole('link', { name: NEW_GROUP_NAME })).resolves.toBeVisible();
+    });
+  },
+};
+
+// Adding the service accounts fails after the group was created.
+const failingAddHandlers = [
+  ...createV1Handlers(onPremDb, {
+    groups: {
+      groupsForServiceAccount: (username) =>
+        onPremDb.groups.all().filter((group) => (onPremDb.groupServiceAccounts.get(group.uuid) ?? []).some((member) => member.username === username)),
+    },
+    groupMembers: { onAddMembers: addMembersSpy, onRemoveMembers: removeMembersSpy, addMembersErrorStatus: 500 },
+  }),
+  ...createInventoryHandlers(),
+];
+
+const PARTIAL_GROUP_NAME = 'Billing exporters (add fails)';
+
+export const CreateGroupServiceAccountAddFails: Story = {
+  name: 'Create group: adding the service account fails after the group exists',
+  args: { initialRoute: '/iam/user-access/groups' },
+  parameters: { msw: { handlers: failingAddHandlers } },
+  play: async ({ canvasElement, step, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup({ delay: args.typingDelay ?? 30 });
+
+    await step('Reset state', async () => {
+      await resetStoryState(onPremDb);
+      addMembersSpy.mockClear();
+      await waitForContentReady(canvasElement);
+    });
+
+    await step('Create the group with the exporter through the wizard', async () => {
+      await user.click(await canvas.findByRole('button', { name: /create group/i }, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }));
+      await waitForModal();
+      await fillAddGroupWizardForm({ name: PARTIAL_GROUP_NAME, serviceAccountName: EXPORTER }, undefined, false, user, step);
+      await waitForModalClose();
+    });
+
+    // The group exists, so the wizard must not report a failed creation (a retry
+    // would then be refused as a duplicate name): it warns and opens the group's
+    // Service accounts tab, where the accounts can be added again.
+    await step('A warning names the missing service accounts and the group opens on its Service accounts tab', async () => {
+      await waitForNotification(/Group created without service accounts/);
+      expect(within(document.body).queryByText(/Error creating group/)).not.toBeInTheDocument();
+      // The warning is the only report: the add mutation's own danger toast is suppressed.
+      expect(within(document.body).queryByText(/Failed adding service account/)).not.toBeInTheDocument();
+      await expect(canvas.findByRole('heading', { name: PARTIAL_GROUP_NAME })).resolves.toBeVisible();
+      await expect(canvas.findByRole('tab', { name: /service accounts/i, selected: true })).resolves.toBeVisible();
+    });
+
+    await step('The group is listed on the Groups page', async () => {
+      // The group page has "Groups" in both the side nav and the breadcrumb.
+      const breadcrumb = await canvas.findByRole('navigation', { name: /breadcrumb/i });
+      await user.click(within(breadcrumb).getByRole('link', { name: 'Groups' }));
+      await expect(canvas.findByRole('link', { name: PARTIAL_GROUP_NAME })).resolves.toBeVisible();
+    });
+  },
+};
+
 // A delegated group writer (rbac:*:* without org admin) can edit groups but Mini rejects
 // its service-account membership writes, so the direct dialog URLs are denied.
 const delegatedWriter = {
@@ -183,5 +291,35 @@ export const DelegatedWriterRemoveUrlDenied: Story = {
     addMembersSpy.mockClear();
     removeMembersSpy.mockClear();
     await expectDialogDenied(canvasElement);
+  },
+};
+
+// rbac-mini lets only org admins change service-account membership, so the wizard
+// leaves out the service-accounts step for a delegated group writer.
+export const DelegatedWriterCreateGroupWithoutServiceAccounts: Story = {
+  name: 'Delegated group writer: the Create group wizard has no service-accounts step',
+  tags: ['perm:user-access-admin'],
+  args: { orgAdmin: false, initialRoute: '/iam/user-access/groups' },
+  parameters: delegatedWriter,
+  play: async ({ canvasElement, step, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup({ delay: args.typingDelay ?? 30 });
+
+    await step('Reset state', async () => {
+      await resetStoryState(onPremDb);
+      addMembersSpy.mockClear();
+      await waitForContentReady(canvasElement);
+    });
+
+    await step('Go from the members step straight to Review', async () => {
+      await user.click(await canvas.findByRole('button', { name: /create group/i }, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }));
+      const dialog = await waitForModal();
+      await clearAndType(user, () => dialog.getByRole('textbox', { name: /name/i }) as HTMLInputElement, 'Writers group');
+      await clickWizardNext(user, dialog, { timeout: TEST_TIMEOUTS.ELEMENT_WAIT }); // details -> roles
+      await clickWizardNext(user, dialog); // roles -> members
+      await clickWizardNext(user, dialog); // members -> review
+      await expect(dialog.findByRole('heading', { name: /review details/i })).resolves.toBeVisible();
+      expect(dialog.queryByText('Add service accounts')).not.toBeInTheDocument();
+    });
   },
 };

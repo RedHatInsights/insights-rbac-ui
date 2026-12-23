@@ -1,4 +1,3 @@
-import { useAppServices } from '../../../../shared/contexts/ServiceContext';
 import React, { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 
@@ -7,10 +6,14 @@ import Pf4FormTemplate from '@data-driven-forms/pf4-component-mapper/form-templa
 import WarningModal from '@patternfly/react-component-groups/dist/dynamic/WarningModal';
 import { schemaBuilder, wizardMapper } from './schema';
 import { type ServiceAccount, useAddServiceAccountsToGroupMutation, useCreateGroupMutation } from '../../../../shared/data/queries/groups';
+import { type ServiceAccountPickerRow } from './components/stepServiceAccounts/OnPremServiceAccountsList';
+import { useAppServices } from '../../../../shared/contexts/ServiceContext';
+import { useIdentity } from '../../../../shared/hooks/useIdentity';
 import useAppNavigate from '../../../../shared/hooks/useAppNavigate';
 import { useServiceAccountsFlag } from '../../../../capabilities/useServiceAccountsFlag';
 import { useWorkspacesFlag } from '../../../../capabilities/useWorkspacesFlag';
 import pathnames from '../../../utilities/pathnames';
+import messages from '../../../../Messages';
 import { AddGroupWizardContext } from './add-group-wizard-context';
 import { useAddNotification } from '@redhat-cloud-services/frontend-components-notifications/hooks';
 
@@ -26,13 +29,18 @@ export const AddGroupWizard: React.FC<AddGroupWizardProps> = () => {
   const addNotification = useAddNotification();
 
   // React Query mutations
-  const createGroupMutation = useCreateGroupMutation();
-  const addServiceAccountsMutation = useAddServiceAccountsToGroupMutation();
-
-  // Feature flags for wizard configuration
-  const supportsServiceAccounts = useServiceAccountsFlag();
   const { onPremServiceAccounts } = useAppServices();
-  const enableServiceAccounts = supportsServiceAccounts && !onPremServiceAccounts;
+  const { orgAdmin, ready: identityReady } = useIdentity();
+  const createGroupMutation = useCreateGroupMutation();
+  // On-prem the wizard reports a failed add itself (warning below), so the
+  // mutation's own danger notification would describe the same failure twice.
+  const addServiceAccountsMutation = useAddServiceAccountsToGroupMutation({ skipErrorNotification: !!onPremServiceAccounts });
+
+  // Feature flags for wizard configuration. useServiceAccountsFlag is also true
+  // on-prem, where the step lists rbac-mini's service accounts (SetServiceAccounts).
+  // rbac-mini lets only org admins change service-account membership, so the step
+  // is hidden on-prem from delegated group writers, whose add would always fail.
+  const enableServiceAccounts = useServiceAccountsFlag() && !(onPremServiceAccounts && identityReady && !orgAdmin);
 
   const enableWorkspaces = useWorkspacesFlag('m5'); // Master flag
 
@@ -62,7 +70,8 @@ export const AddGroupWizard: React.FC<AddGroupWizardProps> = () => {
     'group-description': string;
     'users-list'?: Array<{ label: string; username?: string; value?: string }>;
     'roles-list'?: Array<{ uuid: string; value?: string }>;
-    'service-accounts-list'?: ServiceAccount[];
+    // On-prem rows are ServiceAccountPickerRow; both shapes carry the uuid the add call takes.
+    'service-accounts-list'?: Array<ServiceAccount | ServiceAccountPickerRow>;
   }
 
   const onSubmit = async (formData: FormData) => {
@@ -100,13 +109,32 @@ export const AddGroupWizard: React.FC<AddGroupWizardProps> = () => {
         throw new Error('Group creation failed: No UUID returned.');
       }
 
-      // Handle service accounts separately (if enabled)
+      // Handle service accounts separately (if enabled). The group exists by now:
+      // on-prem, if adding the accounts fails, say so and open the group's Service
+      // accounts tab to add them there, instead of reporting a failed group creation
+      // that a retry would duplicate. Outside on-prem the error keeps its existing
+      // handling (outer catch); the V1 tab route is not served by the V2 experience.
       if (serviceAccounts && serviceAccounts.length > 0) {
-        await addServiceAccountsMutation.mutateAsync({
-          groupId: createdGroup.uuid,
-          // ServiceAccount has uuid (which is clientId) - mutation expects string array of clientIds
-          serviceAccounts: serviceAccounts.map((sa) => sa.uuid),
-        });
+        try {
+          await addServiceAccountsMutation.mutateAsync({
+            groupId: createdGroup.uuid,
+            // uuid is the SSO clientId, or on-prem the service account's username
+            // (ServiceAccountPickerRow), which is what each environment's add call takes.
+            serviceAccounts: serviceAccounts.map((sa) => sa.uuid),
+          });
+        } catch (error) {
+          if (!onPremServiceAccounts) {
+            throw error;
+          }
+          console.error('Group created, adding service accounts failed:', error);
+          addNotification({
+            variant: 'warning',
+            title: intl.formatMessage(messages.groupCreatedWithoutServiceAccountsTitle),
+            description: intl.formatMessage(messages.groupCreatedWithoutServiceAccountsDescription),
+          });
+          navigate(pathnames['group-detail-service-accounts'].link(createdGroup.uuid));
+          return;
+        }
       }
 
       // Success! Show notification
