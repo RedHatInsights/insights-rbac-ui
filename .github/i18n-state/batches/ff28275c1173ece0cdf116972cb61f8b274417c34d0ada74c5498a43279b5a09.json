@@ -296,7 +296,8 @@
       "pullRequestAssignees": [
         "InsaneZein"
       ],
-      "pullRequestSupersededCheckedAt": "2026-12-23T12:31:32.334Z"
+      "pullRequestSupersededCheckedAt": "2026-12-23T12:31:32.334Z",
+      "pullRequestSupersededNoticePosted": true
     },
     "ja": {
       "phase": "pr-created",
