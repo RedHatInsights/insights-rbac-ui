@@ -33,7 +33,7 @@ const renderWizard = (props: Partial<React.ComponentProps<typeof ConversionWizar
     </IntlProvider>,
   );
 
-/** Walks the wizard from the introduction step through to a click on Submit. */
+/** Walks the wizard from the introduction step through to a click on the final convert action. */
 const submitWizard = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole('button', { name: /next/i }));
   await user.click(screen.getByRole('button', { name: /next/i }));
@@ -46,7 +46,7 @@ const submitWizard = async (user: ReturnType<typeof userEvent.setup>) => {
 
   // Confirm conversion
   await user.click(screen.getByRole('checkbox'));
-  await user.click(screen.getByRole('button', { name: /submit/i }));
+  await user.click(screen.getByRole('button', { name: /^convert now$/i }));
 };
 
 const modalBoxes = () => document.querySelectorAll('.pf-v6-c-modal-box');

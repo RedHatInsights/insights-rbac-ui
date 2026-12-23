@@ -34,6 +34,13 @@ export const BANNER_BODY = /Organize your RHEL systems into workspaces with hier
 export const GET_STARTED = 'Get started now';
 export const LEARN_MORE = 'Learn more about the benefits';
 
+/**
+ * The primary action on the Confirm conversion step (RHCLOUD-53957). Renamed from the
+ * data-driven-forms default "Submit" so the control names the irreversible action.
+ * Matched exactly — never by regex. See `submitButton`.
+ */
+export const CONVERT_NOW = 'Convert now';
+
 /** The wizard modal's accessible name — see `src/v1/components/conversion-wizard/schema.tsx`. */
 export const WIZARD_TITLE = 'Convert to workspace-based access management';
 
@@ -170,7 +177,7 @@ export class ConversionPage {
    * Provided for asserting state only. Clicking this converts the tenant.
    */
   get submitButton(): Locator {
-    return this.wizard.getByRole('button', { name: 'Submit', exact: true });
+    return this.wizard.getByRole('button', { name: CONVERT_NOW, exact: true });
   }
 
   get checklistCheckboxes(): Locator {
