@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "key": "dcafbf35f860fd3c8abc41a18bf9201deb691e0d23d2057d3ef2566191e04f28",
-  "phase": "importing",
+  "phase": "ready",
   "repository": "RedHatInsights/insights-rbac-ui",
   "baseRef": "master",
   "sourceCommit": "3f5d3c10dc2f9a7a479a6a4a9c223cbd1f57f68b",
@@ -47,99 +47,187 @@
   "jobs": [
     {
       "uid": "1Rzc8MjNGOkJj2TbQzhAu1",
+      "innerId": "99",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "zh_cn",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "insights-rbac-ui.ui.en.json",
       "fullFilename": "insights-rbac-ui.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-24T05:24:37+0000",
+      "wordsCount": 5518,
+      "beginIndex": 0,
+      "endIndex": 827,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "jobReference": {
+        "uid": "aJ1Qa2GLTnPHiGT0PQgNS4",
+        "filename": "insights-rbac-ui.ui.en.json",
+        "fullFilename": "insights-rbac-ui.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "Nl1qqoaFERYapBBR0_dc12"
     },
     {
       "uid": "M1d74hkqpZjQpaHtFs11a8",
+      "innerId": "100",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "fr",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "insights-rbac-ui.ui.en.json",
       "fullFilename": "insights-rbac-ui.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-24T05:24:37+0000",
+      "wordsCount": 5880,
+      "beginIndex": 0,
+      "endIndex": 827,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "jobReference": {
+        "uid": "OWQN7lDiIpXy8pWThx4nS0",
+        "filename": "insights-rbac-ui.ui.en.json",
+        "fullFilename": "insights-rbac-ui.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "EdzgcTnFh6nBIOOq_dc11"
     },
     {
       "uid": "y5MDqqSbsgW9cxtxeN8gp3",
+      "innerId": "101",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "ko",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "insights-rbac-ui.ui.en.json",
       "fullFilename": "insights-rbac-ui.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-24T05:24:37+0000",
+      "wordsCount": 5518,
+      "beginIndex": 0,
+      "endIndex": 827,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "jobReference": {
+        "uid": "0vHsjhccsyneuyIlVCtZn3",
+        "filename": "insights-rbac-ui.ui.en.json",
+        "fullFilename": "insights-rbac-ui.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "20tFcd5F47sbpBBR0_dc12"
     },
     {
       "uid": "p3NqATRthwolc9g5g955w0",
+      "innerId": "102",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "ja",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "insights-rbac-ui.ui.en.json",
       "fullFilename": "insights-rbac-ui.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-24T05:24:37+0000",
+      "wordsCount": 5518,
+      "beginIndex": 0,
+      "endIndex": 827,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "jobReference": {
+        "uid": "oBqNdNP7wGFXet91ZWawb4",
+        "filename": "insights-rbac-ui.ui.en.json",
+        "fullFilename": "insights-rbac-ui.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "pDpxq1HoIcfbpBBR0_dc11"
     }
   ],
   "warningCount": 0,
