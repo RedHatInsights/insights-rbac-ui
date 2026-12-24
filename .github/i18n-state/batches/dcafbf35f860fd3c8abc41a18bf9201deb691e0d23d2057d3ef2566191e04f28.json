@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "key": "dcafbf35f860fd3c8abc41a18bf9201deb691e0d23d2057d3ef2566191e04f28",
-  "phase": "creating",
+  "phase": "importing",
   "repository": "RedHatInsights/insights-rbac-ui",
   "baseRef": "master",
   "sourceCommit": "3f5d3c10dc2f9a7a479a6a4a9c223cbd1f57f68b",
@@ -44,7 +44,104 @@
     }
   },
   "createdAt": "2026-12-24T05:24:32.547Z",
-  "jobs": [],
+  "jobs": [
+    {
+      "uid": "1Rzc8MjNGOkJj2TbQzhAu1",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "zh_cn",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "insights-rbac-ui.ui.en.json",
+      "fullFilename": "insights-rbac-ui.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+    },
+    {
+      "uid": "M1d74hkqpZjQpaHtFs11a8",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "fr",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "insights-rbac-ui.ui.en.json",
+      "fullFilename": "insights-rbac-ui.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+    },
+    {
+      "uid": "y5MDqqSbsgW9cxtxeN8gp3",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "ko",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "insights-rbac-ui.ui.en.json",
+      "fullFilename": "insights-rbac-ui.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+    },
+    {
+      "uid": "p3NqATRthwolc9g5g955w0",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "ja",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "insights-rbac-ui.ui.en.json",
+      "fullFilename": "insights-rbac-ui.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-24T05:24:37+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "ANtWthotEYGXc9xXLs48E1"
+    }
+  ],
   "warningCount": 0,
   "locales": {
     "fr": {
@@ -59,5 +156,6 @@
     "zh_cn": {
       "phase": "pending"
     }
-  }
+  },
+  "importAsyncRequestId": "1965342198"
 }
