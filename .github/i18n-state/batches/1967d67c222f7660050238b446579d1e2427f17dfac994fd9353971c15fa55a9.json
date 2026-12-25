@@ -360,7 +360,7 @@
       "pullRequestBranch": "i18n/phrase-1967d67c222f7660-zh-CN",
       "pullRequestBatchKey": "1967d67c222f7660050238b446579d1e2427f17dfac994fd9353971c15fa55a9",
       "toolingCommitSha": "b439046e300aba3470e24cce06ff9f3a6cf245a8",
-      "pullRequestSupersededCheckedAt": "2026-12-25T05:26:44.548Z",
+      "pullRequestSupersededCheckedAt": "2026-12-25T12:29:12.829Z",
       "pullRequestSupersededNoticePosted": true,
       "pullRequestSupersededDivergentIds": [
         "conversionWizardRoleBindingsLinkText",
