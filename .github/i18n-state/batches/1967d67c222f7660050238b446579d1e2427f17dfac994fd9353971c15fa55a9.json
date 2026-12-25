@@ -289,7 +289,7 @@
       "pullRequestBranch": "i18n/phrase-1967d67c222f7660-fr",
       "pullRequestBatchKey": "1967d67c222f7660050238b446579d1e2427f17dfac994fd9353971c15fa55a9",
       "toolingCommitSha": "913ad25b85aea16f3d348f9ecf80070407a887f3",
-      "pullRequestSupersededCheckedAt": "2026-12-25T05:26:19.433Z",
+      "pullRequestSupersededCheckedAt": "2026-12-25T05:26:38.131Z",
       "pullRequestSupersededNoticePosted": true,
       "pullRequestSupersededDivergentIds": [
         "conversionBannerNonAdminTitle",
