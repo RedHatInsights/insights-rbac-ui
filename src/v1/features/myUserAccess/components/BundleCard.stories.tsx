@@ -37,7 +37,7 @@ The component only renders cards for bundles where the user is actually entitled
 ### Available Bundles
 
 - **OpenShift**: clusters, advisor, subscriptions, cost management
-- **Red Hat Enterprise Linux**: advisor, compliance, drift, image builder, patch, vulnerability, policies, remediations, subscriptions, repositories, provisioning, tasks, ros, malware detection
+- **Red Hat Enterprise Linux**: advisor, compliance, drift, image builder, patch, vulnerability, policies, remediations, subscriptions, repositories, provisioning, ros, malware detection
 - **Ansible Automation Platform**: automation hub, automation services catalog, insights
 - **Settings and User Access**: rbac, sources
 

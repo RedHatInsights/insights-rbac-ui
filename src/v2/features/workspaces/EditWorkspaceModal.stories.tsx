@@ -7,6 +7,7 @@ import { Button } from '@patternfly/react-core/dist/dynamic/components/Button';
 import { TEST_TIMEOUTS } from '../../../test-utils/testUtils';
 import { clearAndType, waitForModal } from '../../../test-utils/interactionHelpers';
 import { workspacesHandlers } from '../../data/mocks/workspaces.handlers';
+import messages from '../../../Messages';
 
 // Mock workspace data for factory (WorkspacesWorkspace format: created, modified, parent_id undefined for root)
 const mockWorkspaces = [
@@ -38,6 +39,11 @@ const mockWorkspaces = [
     modified: '2024-01-03T00:00:00Z',
   },
 ];
+
+// workspace-1 renamed to something the current rule rejects. The backend grandfathers names
+// like this when they are left unchanged, so the UI must too — otherwise the workspace could
+// never be saved again. See workspaceNameValidator.ts.
+const legacyNamedWorkspaces = mockWorkspaces.map((ws) => (ws.id === 'workspace-1' ? { ...ws, name: 'Legacy.Workspace' } : ws));
 
 // Modal wrapper component following project patterns for modal testing
 const ModalWrapper = ({ storyArgs }: { storyArgs: React.ComponentProps<typeof EditWorkspaceModal> }) => {
@@ -184,6 +190,66 @@ export const InteractiveEdit: Story = {
         },
         { timeout: TEST_TIMEOUTS.NOTIFICATION_WAIT },
       );
+    });
+  },
+};
+
+export const WorkspaceNameCharacterValidation: Story = {
+  args: {
+    afterSubmit: fn(),
+    onCancel: fn(),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'RHCLOUD-48846. Verifies the inline character rule on rename, and that a legacy name predating the rule stays editable. The workspace loaded here is named "Legacy.Workspace", which the current rule rejects — the backend grandfathers it while unchanged, so the UI must not block saving it.',
+      },
+    },
+    msw: {
+      handlers: [...workspacesHandlers(legacyNamedWorkspaces)],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+
+    await step('Open the modal on a workspace with a legacy name', async () => {
+      await user.click(await canvas.findByTestId('open-modal-button'));
+      const modal = await waitForModal();
+
+      await waitFor(
+        () => {
+          expect(modal.queryByRole('textbox', { name: /name/i })).toHaveValue('Legacy.Workspace');
+        },
+        { timeout: TEST_TIMEOUTS.ELEMENT_WAIT },
+      );
+    });
+
+    await step('The untouched legacy name reports no error', async () => {
+      const modal = await waitForModal();
+      expect(modal.queryByText(messages.workspaceNameInvalidCharacters.defaultMessage)).not.toBeInTheDocument();
+    });
+
+    await step('Editing it into another invalid name shows the error', async () => {
+      const modal = await waitForModal();
+
+      await clearAndType(user, () => modal.getByRole('textbox', { name: /name/i }), 'Legacy.Workspace.v2');
+      // data-driven-forms only renders an error once the field is touched.
+      await user.tab();
+
+      await expect(modal.findByText(messages.workspaceNameInvalidCharacters.defaultMessage)).resolves.toBeInTheDocument();
+    });
+
+    await step('Restoring the original legacy name clears the error, proving it is grandfathered', async () => {
+      const modal = await waitForModal();
+
+      await clearAndType(user, () => modal.getByRole('textbox', { name: /name/i }), 'Legacy.Workspace');
+      await user.tab();
+
+      await waitFor(() => {
+        expect(modal.queryByText(messages.workspaceNameInvalidCharacters.defaultMessage)).not.toBeInTheDocument();
+      });
     });
   },
 };

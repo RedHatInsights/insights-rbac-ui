@@ -58,8 +58,11 @@ export { type User } from '../api/users';
 /**
  * Users query result - unwrapped and typed.
  */
+type PrincipalType = 'user' | 'service-account' | 'all';
+
 export interface UsersQueryResult {
   users: Array<{
+    type?: Exclude<PrincipalType, 'all'>;
     username: string;
     email: string;
     first_name?: string;
@@ -88,6 +91,7 @@ export const usersKeys = {
 // ============================================================================
 
 export interface UseUsersQueryParams {
+  principalType?: PrincipalType;
   limit?: number;
   offset?: number;
   orderBy?: string;
@@ -118,6 +122,7 @@ export function useUsersQuery(params: UseUsersQueryParams = {}, options?: QueryO
         const orderByField = params.orderBy?.replace(/^-/, '') as ListPrincipalsParams['orderBy'];
 
         const response = await usersApi.listPrincipals({
+          type: params.principalType,
           limit: params.limit ?? 20,
           offset: params.offset ?? 0,
           orderBy: orderByField,
@@ -133,10 +138,11 @@ export function useUsersQuery(params: UseUsersQueryParams = {}, options?: QueryO
 
         // Transform API response to clean typed structure
         // Use type assertion for fields that might be in the response but not in the strict type
-        const users = (data?.data ?? []).map((principal) => {
+        const users = (data?.data ?? []).map<UsersQueryResult['users'][number]>((principal) => {
           const p = principal as (typeof data.data)[number];
           return {
             username: p.username,
+            ...(params.principalType && 'type' in p && (p.type === 'user' || p.type === 'service-account') ? { type: p.type } : {}),
             email: 'email' in p ? (p.email as string) : '',
             first_name: 'first_name' in p ? p.first_name : undefined,
             last_name: 'last_name' in p ? p.last_name : undefined,
@@ -689,6 +695,98 @@ export function useToggleManageSupportCasesMutation(options?: MutationOptions) {
       if (context?.previous) {
         queryClient.setQueryData(accountUserKeys.detail(orgId, userId), context.previous);
       }
+      notify('danger', intl.formatMessage(messages.editUserErrorTitle), intl.formatMessage(messages.editUserErrorDescription));
+    },
+  });
+}
+
+// ============================================================================
+// Update User Email Mutation (IT Account API)
+// ============================================================================
+
+interface UpdateUserEmailParams {
+  /** The account API user id (the principal's `external_source_id`). */
+  userId: string;
+  /** The new email address to save. */
+  email: string;
+  /** Username of the edited principal — used to patch the cached list the detail view reads. */
+  username: string;
+}
+
+/**
+ * Update an existing user's email address via the IT Account API.
+ *
+ * The write is a `POST /account/v1/accounts/{org_id}/users/{user_id}` carrying ONLY the
+ * `email` field. The update-user-details DTO rejects a body that also includes other user
+ * fields (id/username/roles) with 400 "Failed to read request" — the same constraint the
+ * support-cases toggle works around (see `useToggleManageSupportCasesMutation`).
+ *
+ * On success the edited email is written into the cached principals list so the detail view
+ * reflects it immediately. We deliberately do NOT invalidate/refetch: email propagation from
+ * the account API to the RBAC principals backend is eventually consistent, so an immediate
+ * refetch can return the stale address. The list refetches naturally once stale.
+ *
+ * Not available in ITLess/FedRAMP environments (account API absent) — callers must gate the UI.
+ *
+ * @tag api-v1-external - Uses external IT identity provider API
+ */
+export function useUpdateUserEmailMutation(options?: MutationOptions) {
+  const queryClient = useMutationQueryClient(options?.queryClient);
+  const { notify, getToken, environment, identity, isITLess } = useAppServices();
+  const intl = useIntl();
+
+  return useMutation({
+    mutationFn: async ({ userId, email }: UpdateUserEmailParams): Promise<string> => {
+      if (isITLess) {
+        throw new Error('Editing a user email is not available in ITLess environments');
+      }
+
+      const token = await getToken();
+      const accountId = identity?.org_id ?? null;
+
+      if (!accountId) {
+        throw new Error('Missing org_id for user email update');
+      }
+
+      const url = `${getITApiUrl(environment)}/account/v1/accounts/${accountId}/users/${userId}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Update user email failed: ${response.status}`);
+      }
+
+      // The POST echoes the updated user (wrapped in `body`). Prefer the server's
+      // authoritative email; fall back to what we sent if the body is empty.
+      const json = (await response.json().catch(() => ({}))) as { body?: { email?: string }; email?: string };
+      return json.body?.email ?? json.email ?? email;
+    },
+    onSuccess: async (savedEmail, { username }) => {
+      await queryClient.cancelQueries({
+        queryKey: usersKeys.lists(),
+        predicate: (query) => {
+          const data = query.state.data as UsersQueryResult | undefined;
+          return !!data?.users.some((u) => u.username === username);
+        },
+      });
+
+      const lists = queryClient.getQueriesData<UsersQueryResult>({ queryKey: usersKeys.lists() });
+      for (const [key, data] of lists) {
+        if (!data) continue;
+        queryClient.setQueryData<UsersQueryResult>(key, {
+          ...data,
+          users: data.users.map((u) => (u.username === username ? { ...u, email: savedEmail } : u)),
+        });
+      }
+      notify('success', intl.formatMessage(messages.editUserSuccessTitle), intl.formatMessage(messages.editUserSuccessDescription));
+    },
+    onError: () => {
       notify('danger', intl.formatMessage(messages.editUserErrorTitle), intl.formatMessage(messages.editUserErrorDescription));
     },
   });

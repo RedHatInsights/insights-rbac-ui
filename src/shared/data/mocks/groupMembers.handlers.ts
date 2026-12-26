@@ -2,6 +2,7 @@ import { HttpResponse, delay, http } from 'msw';
 import type { Group, MockCollection, MockServiceAccount, Principal, ServiceAccount } from './db';
 import type { GroupPrincipalIn } from '../api/groups';
 import { DEFAULT_GROUP_MEMBERS, DEFAULT_GROUP_SERVICE_ACCOUNTS } from './seed';
+import { principalTypeOf } from './users.handlers';
 
 const MOCK_DELAY = 200;
 
@@ -76,6 +77,10 @@ export function createGroupMembersHandlers(
       }
 
       let members = membersByGroupId.get(groupId) ?? [];
+      // Service-account principals appear among members only for `principal_type=all` (on-prem).
+      if (principalType !== 'all') {
+        members = members.filter((m) => principalTypeOf(m) === 'user');
+      }
       if (usernameFilter) {
         members = members.filter((m) => m.username.toLowerCase().includes(usernameFilter.toLowerCase()));
       }
@@ -91,6 +96,23 @@ export function createGroupMembersHandlers(
     http.post('*/api/rbac/v1/groups/:groupId/principals/', async ({ params, request }) => {
       await delay(networkDelay);
       const groupId = params.groupId as string;
+      const url = new URL(request.url);
+
+      // On-prem Mini: POST {usernames} with ?principal_type=service-account.
+      if (url.searchParams.get('principal_type') === 'service-account') {
+        const { usernames = [] } = (await request.json()) as { usernames?: string[] };
+        const accounts = [...(serviceAccountsByGroupId.get(groupId) ?? [])];
+        for (const username of usernames) {
+          if (accounts.some((account) => account.username === username)) continue;
+          // Mini returns service-account members as {username, type} without a client ID.
+          accounts.push({ username, type: 'service-account', clientId: '', name: username });
+        }
+        serviceAccountsByGroupId.set(groupId, accounts);
+        options.onAddMembers?.(groupId, { usernames });
+        options.onAddMembersWithRequest?.(request, { groupId });
+        return HttpResponse.json({}, { status: 200 });
+      }
+
       const body = (await request.json()) as GroupPrincipalIn;
 
       // Flip system-default group on first mutation
@@ -159,6 +181,18 @@ export function createGroupMembersHandlers(
       await delay(networkDelay);
       const groupId = params.groupId as string;
       const url = new URL(request.url);
+      // On-prem Mini: DELETE with a {usernames} body and ?principal_type=service-account.
+      if (url.searchParams.get('principal_type') === 'service-account') {
+        const { usernames = [] } = (await request.json()) as { usernames?: string[] };
+        const currentAccounts = serviceAccountsByGroupId.get(groupId) ?? [];
+        serviceAccountsByGroupId.set(
+          groupId,
+          currentAccounts.filter((account) => !usernames.includes(account.username)),
+        );
+        options.onRemoveMembers?.(groupId, usernames);
+        return new HttpResponse(null, { status: 204 });
+      }
+
       const usernames = url.searchParams.get('usernames')?.split(',') || [];
       const clientIds = url.searchParams.get('serviceAccounts')?.split(',') || [];
 

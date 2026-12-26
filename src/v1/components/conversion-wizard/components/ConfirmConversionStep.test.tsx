@@ -32,7 +32,7 @@ describe('ConfirmConversionStep', () => {
   it('renders all 4 action items', () => {
     renderWithIntl(<ConfirmConversionStep />);
 
-    expect(screen.getByText(/Create a workspace hierarchy \(root, default, and ungrouped assets workspaces\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Create a workspace hierarchy \(root, default, and ungrouped hosts workspaces\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Convert all existing permissions to role bindings/i)).toBeInTheDocument();
     expect(screen.getByText(/Preserve all user groups and role assignments/i)).toBeInTheDocument();
     expect(screen.getByText(/Change the scope of Default Admin Access and Default Access groups/i)).toBeInTheDocument();

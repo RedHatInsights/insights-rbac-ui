@@ -16,6 +16,7 @@ import {
 } from '../../data/queries/workspaces';
 import paths from '../../utilities/pathnames';
 import { ModalFormTemplate } from '../../../shared/components/forms/ModalFormTemplate';
+import { workspaceNameCharacterValidator } from './workspaceNameValidator';
 
 interface EditWorkspaceModalProps {
   afterSubmit: () => void;
@@ -57,6 +58,9 @@ export const EditWorkspaceModal: React.FunctionComponent<EditWorkspaceModalProps
           component: componentTypes.TEXT_FIELD,
           validate: [
             { type: validatorTypes.REQUIRED },
+            // RHCLOUD-48846. `initialFormData?.name` grandfathers the existing name, matching
+            // the backend — a workspace named before the rule existed stays editable.
+            workspaceNameCharacterValidator(intl, initialFormData?.name),
             (value: string, currData: unknown | WorkspacesWorkspace) => {
               if (isWorkspace(currData)) {
                 if (value === initialFormData?.name) {

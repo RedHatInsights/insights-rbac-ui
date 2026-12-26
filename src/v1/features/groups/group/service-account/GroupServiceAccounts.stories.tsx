@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { clearAndType, getSkeletonCount, queryById } from '../../../../../test-utils/interactionHelpers';
 import { GroupServiceAccounts } from './GroupServiceAccounts';
+import { ServiceProvider, useAppServices } from '../../../../../shared/contexts/ServiceContext';
 import { groupsHandlers } from '../../../../../shared/data/mocks/groups.handlers';
 import { groupMembersErrorHandlers, groupMembersHandlers, groupMembersLoadingHandlers } from '../../../../../shared/data/mocks/groupMembers.handlers';
 import type { ServiceAccount } from '../../../../../shared/data/mocks/db';
@@ -85,10 +86,15 @@ const meta: Meta<typeof GroupServiceAccountsWrapper> = {
   component: GroupServiceAccountsWrapper,
   tags: ['custom-css'],
   decorators: [
-    (Story) => (
-      <MemoryRouter initialEntries={['/user-access/groups/detail/test-group-id/service-accounts']}>
+    (Story, { parameters }) => (
+      <MemoryRouter initialEntries={[parameters.initialEntry ?? '/user-access/groups/detail/test-group-id/service-accounts']}>
         <Routes>
-          <Route path="/user-access/groups/detail/:groupId/service-accounts" element={<Story />} />
+          {['/user-access', '/iam/user-access'].map((prefix) => (
+            <Route key={prefix} path={`${prefix}/groups/detail/:groupId/service-accounts/*`} element={<Story />}>
+              <Route path="add-service-account" element={<div data-testid="add-service-account-dialog" />} />
+              <Route path="remove" element={<div data-testid="remove-service-accounts-dialog" />} />
+            </Route>
+          ))}
         </Routes>
       </MemoryRouter>
     ),
@@ -705,5 +711,98 @@ export const ServiceAccountApiError: Story = {
   parameters: { msw: { handlers: [...groupsHandlers([testGroup]), ...groupMembersErrorHandlers(500)] } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).findByText('Unable to load data')).resolves.toBeVisible();
+  },
+};
+
+function WithOnPremServiceAccounts(Story: React.ComponentType) {
+  const services = useAppServices();
+  return (
+    <ServiceProvider value={{ ...services, onPremServiceAccounts: true }}>
+      <Story />
+    </ServiceProvider>
+  );
+}
+
+const onPremReporter: ServiceAccount = {
+  username: 'cost-mgmt-operator',
+  type: 'service-account' as const,
+  name: 'cost-mgmt-operator',
+  clientId: 'cost-mgmt-operator',
+  owner: '',
+  time_created: 1642464000,
+  description: '',
+};
+
+const bootstrapGroup: GroupOut = { ...testGroup, name: 'Cost Management reporting service accounts', system: true };
+
+export const OnPremEditableGroup: Story = {
+  tags: ['perm:org-admin', 'onprem-group-service-accounts'],
+  decorators: [WithOnPremServiceAccounts],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [...groupsHandlers([testGroup]), ...groupMembersHandlers({}, { 'test-group-id': [onPremReporter] })],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.findByRole('row', { name: /cost-mgmt-operator/ })).resolves.toBeInTheDocument();
+    await expect(canvas.findByRole('button', { name: /add service account/i })).resolves.toBeEnabled();
+  },
+};
+
+export const OnPremBootstrapGroupReadOnly: Story = {
+  tags: ['perm:org-admin', 'onprem-group-service-accounts'],
+  decorators: [WithOnPremServiceAccounts],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [...groupsHandlers([bootstrapGroup]), ...groupMembersHandlers({}, { 'test-group-id': [onPremReporter] })],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const reporterRow = await canvas.findByRole('row', { name: /cost-mgmt-operator/ });
+    expect(within(reporterRow).queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(within(reporterRow).queryByRole('button', { name: /actions/i })).not.toBeInTheDocument();
+    expect(canvas.queryByRole('button', { name: /add service account/i })).not.toBeInTheDocument();
+  },
+};
+
+const removeReporterEntry = '/user-access/groups/detail/test-group-id/service-accounts/remove?uuid=cost-mgmt-operator';
+
+export const OnPremRemoveUrlOpensForEditableGroup: Story = {
+  tags: ['perm:org-admin', 'onprem-group-service-accounts'],
+  decorators: [WithOnPremServiceAccounts],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    initialEntry: removeReporterEntry,
+    msw: {
+      handlers: [...groupsHandlers([testGroup]), ...groupMembersHandlers({}, { 'test-group-id': [onPremReporter] })],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).findByTestId('remove-service-accounts-dialog')).resolves.toBeInTheDocument();
+  },
+};
+
+export const OnPremRemoveUrlBlockedForBootstrapGroup: Story = {
+  tags: ['perm:org-admin', 'onprem-group-service-accounts'],
+  decorators: [WithOnPremServiceAccounts],
+  parameters: {
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    initialEntry: removeReporterEntry,
+    msw: {
+      handlers: [...groupsHandlers([bootstrapGroup]), ...groupMembersHandlers({}, { 'test-group-id': [onPremReporter] })],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.findByRole('row', { name: /cost-mgmt-operator/ })).resolves.toBeInTheDocument();
+    expect(canvas.queryByTestId('remove-service-accounts-dialog')).not.toBeInTheDocument();
   },
 };

@@ -21,6 +21,21 @@ export const IntroductionStep: React.FC = () => {
 
   return (
     <div>
+      {/*
+        Legacy remediation plan deletion (RHCLOUD-53956).
+
+        The only data-loss consequence of conversion, and conversion cannot be undone — so it
+        sits at the top with the other notices rather than as a section below two diagrams,
+        where it needed scrolling to reach. Not dismissible, unlike its siblings: the user
+        should not be able to hide the one warning about losing data.
+      */}
+      <Alert variant="warning" title={intl.formatMessage(messages.conversionWizardRemediationPlansTitle)} isInline className="pf-v6-u-mb-md">
+        <Content component="p">{intl.formatMessage(messages.conversionWizardRemediationPlansWarning)}</Content>
+        <Content component="p" className="pf-v6-u-mt-sm">
+          {intl.formatMessage(messages.conversionWizardRemediationPlansNew)}
+        </Content>
+      </Alert>
+
       {/* Product availability warning alert */}
       {showProductAvailabilityAlert && (
         <Alert
@@ -155,11 +170,14 @@ export const IntroductionStep: React.FC = () => {
         {intl.formatMessage(messages.conversionWizardRoleBindingsIntro)}
       </Content>
 
-      <Title headingLevel="h3" size="md" className="pf-v6-u-mt-md">
+      {/* Matches the hierarchy subheading above — same level, size and spacing. */}
+      <Title headingLevel="h3" size="lg" className="pf-v6-u-mt-lg">
         {intl.formatMessage(messages.conversionWizardRoleBindingConnectsTitle)}
       </Title>
 
-      <DescriptionList isHorizontal className="pf-v6-u-mt-sm">
+      {/* isCompact + autoFitMinModifier match the hierarchy list; without them the rows
+          sit much further apart and the term column is a different width. */}
+      <DescriptionList isHorizontal isCompact autoFitMinModifier={{ default: '200px' }} className="pf-v6-u-mt-md">
         <DescriptionListGroup>
           <DescriptionListTerm>{intl.formatMessage(messages.conversionWizardRoleBindingWho)}</DescriptionListTerm>
           <DescriptionListDescription>{intl.formatMessage(messages.conversionWizardRoleBindingWhoDesc)}</DescriptionListDescription>
@@ -197,19 +215,6 @@ export const IntroductionStep: React.FC = () => {
             ),
           }}
         />
-      </Content>
-
-      {/* Legacy remediation plans will be deleted */}
-      <Title headingLevel="h2" size="xl" className="pf-v6-u-mt-xl">
-        {intl.formatMessage(messages.conversionWizardRemediationPlansTitle)}
-      </Title>
-
-      <Content component="p" className="pf-v6-u-mt-md">
-        {intl.formatMessage(messages.conversionWizardRemediationPlansWarning)}
-      </Content>
-
-      <Content component="p" className="pf-v6-u-mt-md">
-        {intl.formatMessage(messages.conversionWizardRemediationPlansNew)}
       </Content>
     </div>
   );

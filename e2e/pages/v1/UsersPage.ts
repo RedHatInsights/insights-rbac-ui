@@ -94,6 +94,84 @@ export class UsersPage {
     return this.page.getByRole('heading', { name: username });
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Email editing (detail page)
+  //
+  // Gated on `orgAdmin && common-auth-model && !isITLess && external_source_id` —
+  // see `canEditEmail` in src/v1/features/users/User.tsx.
+  //
+  // SAFETY: saving POSTs a real address to the IT Account API for a real user in a
+  // shared stage org. `editEmailSaveButton` exists so tests can assert its state;
+  // read-only tests must leave via `cancelEditEmail()`, and must run behind
+  // `blockAccountUserWrites()`.
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  /** The "Email: <address>" row on the detail page, edit affordance included. */
+  get emailField(): Locator {
+    return this.page.locator('[data-ouia-component-id="user-email-field"]');
+  }
+
+  get editEmailButton(): Locator {
+    return this.page.locator('[data-ouia-component-id="edit-user-email-button"]');
+  }
+
+  get editEmailModal(): Locator {
+    return this.page.getByRole('dialog', { name: 'Edit email address' });
+  }
+
+  get editEmailInput(): Locator {
+    return this.editEmailModal.getByRole('textbox', { name: 'Email address' });
+  }
+
+  /** Provided for asserting state. Clicking this writes to a real user. */
+  get editEmailSaveButton(): Locator {
+    return this.editEmailModal.locator('[data-ouia-component-id="edit-user-email-save"]');
+  }
+
+  get editEmailCancelButton(): Locator {
+    return this.editEmailModal.locator('[data-ouia-component-id="edit-user-email-cancel"]');
+  }
+
+  async openEditEmailModal(): Promise<void> {
+    await expect(this.editEmailButton).toBeVisible({ timeout: E2E_TIMEOUTS.DETAIL_CONTENT });
+    await this.editEmailButton.click();
+    await expect(this.editEmailModal).toBeVisible({ timeout: E2E_TIMEOUTS.DIALOG_CONTENT });
+  }
+
+  /** Every test that opens the modal must exit this way, with closure asserted. */
+  async cancelEditEmail(): Promise<void> {
+    await this.editEmailCancelButton.click();
+    await expect(this.editEmailModal).toBeHidden({ timeout: E2E_TIMEOUTS.DIALOG_CONTENT });
+  }
+
+  /** Strip the "Email:" label, leaving the address (or the "-" placeholder). */
+  private async emailFieldValue(): Promise<string> {
+    return (await this.emailField.innerText()).replace(/^\s*Email:\s*/i, '').trim();
+  }
+
+  /**
+   * The address currently shown on the detail page, with the "Email:" label stripped.
+   *
+   * Waits for a SETTLED value. While the principals query is in flight, User.tsx renders the
+   * label plus a `<Skeleton>` — so the container is already visible but its text is just
+   * "Email:", and a naive read returns `''` for a beat after every navigation. A caller
+   * polling across a reload would then compare against `''` forever and report the backend
+   * as never having picked up a write, when the page simply had not finished loading.
+   *
+   * Settled means either a real address or the explicit "-" the component renders for a user
+   * with no email, both of which are answers; `''` is only ever the loading state.
+   */
+  async readDisplayedEmail(): Promise<string> {
+    await expect(this.emailField).toBeVisible({ timeout: E2E_TIMEOUTS.DETAIL_CONTENT });
+    await expect
+      .poll(() => this.emailFieldValue(), {
+        message: 'The email field never rendered a value — the principals query may have failed.',
+        timeout: E2E_TIMEOUTS.DETAIL_CONTENT,
+      })
+      .not.toBe('');
+    return this.emailFieldValue();
+  }
+
   async navigateBackToList(): Promise<void> {
     const usersBreadcrumb = this.page.getByRole('link', { name: /users/i });
     if (await usersBreadcrumb.isVisible().catch(() => false)) {

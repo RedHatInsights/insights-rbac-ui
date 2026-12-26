@@ -179,6 +179,20 @@ const mockDefaultGroup: GroupOut = {
   modified: '2023-01-15T12:00:00.000Z',
 };
 
+// rbac-mini's reporting bootstrap group: system, but neither default group
+const mockReportingSystemGroup: GroupOut = {
+  uuid: 'reporting-system-group-id',
+  name: 'Cost Management reporting service accounts',
+  description: 'Managed by the operator',
+  platform_default: false,
+  admin_default: false,
+  system: true,
+  principalCount: 1,
+  roleCount: 1,
+  created: '2023-01-01T00:00:00.000Z',
+  modified: '2023-01-15T12:00:00.000Z',
+};
+
 const rolesByGroupId: Record<string, RoleOut[]> = {
   'test-group-id': mockRoles,
   'available-pool': availableRolesToAdd,
@@ -363,6 +377,43 @@ Although the UI looks the same as WithoutPermissions, the code path is different
       expect(canvas.queryByText('Organization Administrator')).not.toBeInTheDocument();
 
       expect(canvas.queryByRole('button', { name: /add role/i })).not.toBeInTheDocument();
+      expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
+      expect(canvas.queryByRole('button', { name: /actions for role/i })).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const ReportingSystemGroupRoles: Story = {
+  tags: ['perm:user-access-admin'],
+  parameters: {
+    docs: {
+      description: {
+        story: `
+**Reporting system group**: an admin viewing rbac-mini's reporting bootstrap group (\`system\`, not a default group).
+Its roles apply to every reporting client and the API refuses role changes, so the tab is read-only:
+no Add role button, no selection and no row actions.
+        `,
+      },
+    },
+    groupId: 'reporting-system-group-id',
+    orgAdmin: true,
+    permissions: ['rbac:*:*'],
+    msw: {
+      handlers: [
+        ...groupsHandlers([mockReportingSystemGroup]),
+        ...groupRolesHandlers({ ...rolesByGroupId, 'reporting-system-group-id': [mockRoles[0]] }),
+      ],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+
+    await step('Verify the roles are listed but cannot be changed', async () => {
+      expect(await canvas.findByRole('grid', undefined, { timeout: 10000 })).toBeInTheDocument();
+      expect(await canvas.findByText(mockRoles[0].display_name ?? mockRoles[0].name)).toBeInTheDocument();
+
+      // The group loads separately from its roles; wait until its flags apply.
+      await waitFor(() => expect(canvas.queryByRole('button', { name: /add role/i })).not.toBeInTheDocument());
       expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
       expect(canvas.queryByRole('button', { name: /actions for role/i })).not.toBeInTheDocument();
     });

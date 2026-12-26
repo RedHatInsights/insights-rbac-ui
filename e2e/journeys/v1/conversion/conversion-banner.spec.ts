@@ -86,7 +86,7 @@ test.describe('Conversion Opt-In Banner & Wizard', () => {
     const conversion = new ConversionPage(page);
     await conversion.gotoOverview();
 
-    expectConversionFlagEnabled(featureFlags());
+    await expectConversionFlagEnabled(featureFlags);
     await conversion.verifyBannerVisible();
 
     // A8 covers href/target/rel deterministically in Storybook; resolving the URL from CI

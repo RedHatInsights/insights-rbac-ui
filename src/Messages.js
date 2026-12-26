@@ -886,6 +886,11 @@ export default defineMessages({
     description: 'Time created column label',
     defaultMessage: 'Time created',
   },
+  expiration: {
+    id: 'expiration',
+    description: 'Service access token expiration column label',
+    defaultMessage: 'Expiration',
+  },
   lastModified: {
     id: 'lastModified',
     description: 'Last modified column label',
@@ -1518,6 +1523,11 @@ export default defineMessages({
     description: 'Workspace name taken error title',
     defaultMessage: 'Workspace name already taken',
   },
+  workspaceNameInvalidCharacters: {
+    id: 'workspaceNameInvalidCharacters',
+    description: 'Workspace name contains disallowed characters',
+    defaultMessage: 'Workspace name may only contain letters, numbers, spaces, hyphens, and underscores.',
+  },
   workspaceDescription: {
     id: 'workspaceDescription',
     description: 'Create newworkspace action label',
@@ -1700,6 +1710,36 @@ export default defineMessages({
     description: 'Email label',
     defaultMessage: 'Email',
   },
+  editEmailAriaLabel: {
+    id: 'editEmailAriaLabel',
+    description: 'Accessible label for the edit email address button',
+    defaultMessage: 'Edit email address',
+  },
+  editEmailTitle: {
+    id: 'editEmailTitle',
+    description: 'Edit email address modal title',
+    defaultMessage: 'Edit email address',
+  },
+  editEmailDescription: {
+    id: 'editEmailDescription',
+    description: 'Edit email address modal description',
+    defaultMessage: 'Correct the email address for {username}.',
+  },
+  editEmailFieldLabel: {
+    id: 'editEmailFieldLabel',
+    description: 'Edit email address field label',
+    defaultMessage: 'Email address',
+  },
+  editEmailRequired: {
+    id: 'editEmailRequired',
+    description: 'Validation message shown when the email address field is empty',
+    defaultMessage: 'Email address is required.',
+  },
+  editEmailInvalid: {
+    id: 'editEmailInvalid',
+    description: 'Validation message shown when the email address is not a valid format',
+    defaultMessage: 'Enter a valid email address.',
+  },
   status: {
     id: 'status',
     description: 'Status label',
@@ -1754,7 +1794,7 @@ export default defineMessages({
     id: 'removeServiceAccountsText',
     description: 'Remove service accounts description',
     defaultMessage:
-      '{count, plural, one {<b>{name}</b> service account will be removed from <b>{group}</b> group.} other {<b>#</b> service accounts will be removed from <b>{group}</b> group.}}',
+      '{count, plural, =1 {<b>{name}</b> service account will be removed from <b>{group}</b> group.} other {<b>#</b> service accounts will be removed from <b>{group}</b> group.}}',
   },
   remove: {
     id: 'remove',
@@ -2393,70 +2433,6 @@ export default defineMessages({
     id: 'inventoryGroupsTooltip',
     description: 'Tooltip for inventory group role permissions',
     defaultMessage: 'Add permission to these groups.',
-  },
-  workspacesAlertSwitchLabel: {
-    id: 'workspacesAlertSwitchLabel',
-    description: 'Enable workspaces',
-    defaultMessage: 'Enable workspaces',
-  },
-  workspacesAlertTitle: {
-    id: 'workspacesAlertTitle',
-    description: 'Title for workspaces alert on overview page',
-    defaultMessage: 'You are qualified to opt into the workspace user access model for your organization.',
-  },
-  workspacesSuccessAlertTitle: {
-    id: 'workspacesSuccessAlertTitle',
-    description: 'Title for success alert for workspaces enablement',
-    defaultMessage: 'Your workspace migration is complete and ready to manage!',
-  },
-  enableWorkspacesWizardTitle: {
-    id: 'enableWorkspacesWizardTitle',
-    description: 'Title for Enable Workspaces wizard',
-    defaultMessage: 'Enable workspaces',
-  },
-  enableWorkspacesWizardDesc: {
-    id: 'enableWorkspacesWizardDesc',
-    description: 'Description for Enable Workspaces wizard',
-    defaultMessage: 'Enable "workspaces" for your organization to enhance access management (assets, roles, users, groups, etc.)',
-  },
-  enableWorkspacesWizardBodyPart1: {
-    id: 'enableWorkspacesWizardBodyPart1',
-    description: 'First part of the Enable Workspaces wizard body',
-    defaultMessage:
-      'Securely manage user access and organize assets within your organization using workspaces. Implement granular access controls to streamline\
-       permission management and ensure efficient, secure access to resources. View assets and roles organization diagram.',
-  },
-  enableWorkspacesWizardBodyPart2: {
-    id: 'enableWorkspacesWizardBodyPart2',
-    description: 'Second part of the Enable Workspaces wizard body',
-    defaultMessage:
-      'Configure workspaces to fit your organizational structure. They can be structured in a hierarchy (parent-child\
-          relationships). Permissions assigned to a parent workspace are automatically inherited by its child workspaces, saving you configuration\
-          time. Learn more about workspace hierarchy and use cases for them in your organization.',
-  },
-  enableWorkspacesWizardBodyPart2Header: {
-    id: 'enableWorkspacesWizardBodyPart2Header',
-    description: 'Header for second part of the Enable Workspaces wizard body',
-    defaultMessage: 'Workspaces: ',
-  },
-  enableWorkspacesWizardBodyPart3: {
-    id: 'enableWorkspacesWizardBodyPart3',
-    description: 'Third part of the Enable Workspaces wizard body',
-    defaultMessage:
-      "Create user groups of both end users and service accounts. Tailor these groups to mirror your\
-          organization's structure. Explore predefined roles to see if they fit your needs. If not, create custom roles with specific\
-          permissions. Grant access to your workspaces. This connects roles and user groups to specific workspaces. These bindings determine who can\
-          access what, and the actions they're allowed to perform. Learn more about access management.",
-  },
-  enableWorkspacesWizardBodyPart3Header: {
-    id: 'enableWorkspacesWizardBodyPart3Header',
-    description: 'Header for third part of the Enable Workspaces wizard body',
-    defaultMessage: 'Groups, roles, and role bindings: ',
-  },
-  enableWorkspacesWizardCheckboxLabel: {
-    id: 'enableWorkspacesWizardCheckboxLabel',
-    description: 'Checkbox label for Enable Workspaces wizard',
-    defaultMessage: 'By checking this box, I acknowledge that this action cannot be undone.',
   },
   workspacesTooltip: {
     id: 'workspacesTooltip',
@@ -3165,7 +3141,7 @@ export default defineMessages({
     id: 'deleteUserGroupModalBody',
     description: 'Modal body text for delete user group',
     defaultMessage:
-      '{count, plural, one {Deleting the <b>{name}</b> user group will impact user access configuration.} other {Deleting # user groups will impact user access configuration.}}',
+      '{count, plural, =1 {Deleting the <b>{name}</b> user group will impact user access configuration.} other {Deleting # user groups will impact user access configuration.}}',
   },
   addToUserGroup: {
     id: 'addToUserGroup',
@@ -3226,7 +3202,7 @@ export default defineMessages({
     id: 'deleteCustomRoleModalBody',
     description: 'Modal body text for deleting custom role',
     defaultMessage:
-      '{count, plural, one {Deleting the <b>{name}</b> role may remove access to certain user groups in your organization} other {Deleting # roles may remove access to certain user groups in your organization}}',
+      '{count, plural, =1 {Deleting the <b>{name}</b> role may remove access to certain user groups in your organization} other {Deleting # roles may remove access to certain user groups in your organization}}',
   },
   deleteRoleConfirm: {
     id: 'deleteRoleConfirm',
@@ -3267,7 +3243,7 @@ export default defineMessages({
     id: 'deleteWorkspaceModalBody',
     description: 'Modal body text for deleting a workspace',
     defaultMessage:
-      '{count, plural, one {<b>{name}</b> workspace and all its data will be permanently deleted. All access granted to user groups via this workspace will be removed.} other {<b># workspaces</b> and all their data will be permanently deleted. All access granted to user groups via these workspaces will be removed.}}',
+      '{count, plural, =1 {<b>{name}</b> workspace and all its data will be permanently deleted. All access granted to user groups via this workspace will be removed.} other {<b># workspaces</b> and all their data will be permanently deleted. All access granted to user groups via these workspaces will be removed.}}',
   },
   workspaceNotEmptyWarning: {
     id: 'workspaceNotEmptyWarning',
@@ -3694,12 +3670,12 @@ export default defineMessages({
     id: 'conversionWizardProductAvailabilityAlertDescription',
     description: 'Description for product availability warning alert',
     defaultMessage:
-      "Not every Red Hat product is available in this new experience yet. If your organization uses OpenShift Cluster Manager, Ansible Automation Platform, or Cost Management we recommend postponing conversion. Check back soon; we'll update this notice as each product completes integration.",
+      "Not every Red Hat product is available in this new experience yet. If your organization uses Cost Management, we recommend postponing conversion. OpenShift Cluster Manager is supported, but OpenShift clusters and roles are restricted to the Default workspace. Check back soon; we'll update this notice as each product completes integration.",
   },
   conversionWizardApiIntegrationAlertTitle: {
     id: 'conversionWizardApiIntegrationAlertTitle',
     description: 'Title for API integration info alert',
-    defaultMessage: 'Custom API Integrations Will Need to be Updated',
+    defaultMessage: 'Custom API integrations will need to be updated',
   },
   conversionWizardApiIntegrationAlertDescription: {
     id: 'conversionWizardApiIntegrationAlertDescription',
@@ -3757,7 +3733,7 @@ export default defineMessages({
   conversionWizardDefaultWorkspaceDesc: {
     id: 'conversionWizardDefaultWorkspaceDesc',
     description: 'Default workspace description',
-    defaultMessage: 'Created under Root, existing workspaces move here as sub workspaces',
+    defaultMessage: 'Created under Root, existing workspaces move here as subworkspaces',
   },
   conversionWizardExistingWorkspaces: {
     id: 'conversionWizardExistingWorkspaces',
@@ -3786,12 +3762,12 @@ export default defineMessages({
   },
   conversionWizardDefaultAdminAccess: {
     id: 'conversionWizardDefaultAdminAccess',
-    description: 'Default Admin access term',
-    defaultMessage: 'Default Admin access',
+    description: 'Default Admin Access term',
+    defaultMessage: 'Default Admin Access',
   },
   conversionWizardDefaultAdminAccessDesc: {
     id: 'conversionWizardDefaultAdminAccessDesc',
-    description: 'Default Admin access description',
+    description: 'Default Admin Access description',
     defaultMessage: 'Scoped to root workspace (all workspaces)',
   },
   conversionWizardDefaultAccess: {
@@ -3802,7 +3778,7 @@ export default defineMessages({
   conversionWizardDefaultAccessDesc: {
     id: 'conversionWizardDefaultAccessDesc',
     description: 'Default Access description',
-    defaultMessage: 'Scoped to default workspace and sub workspaces only',
+    defaultMessage: 'Scoped to default workspace and subworkspaces only',
   },
   conversionWizardCustomGroups: {
     id: 'conversionWizardCustomGroups',
@@ -3818,7 +3794,7 @@ export default defineMessages({
     id: 'conversionWizardIsolatedEnvironments',
     description: 'Creating isolated environments paragraph',
     defaultMessage:
-      'To create isolated environments, remove unnecessary permissions in the default workspace and create peer workspaces directly under the default workspace so they will not inherit additional permissions from the default workspace. In this example, the Project Alpha workspace is created to allow for fewer permissions for that workspace:',
+      'To create isolated environments, keep role bindings at the Default workspace to a minimum and build subworkspaces below it with their own role bindings. In this example, the Project Alpha workspace is created as a subworkspace under Default with only the custom role bindings needed for that environment.',
   },
   conversionWizardRoleBindingsTitle: {
     id: 'conversionWizardRoleBindingsTitle',
@@ -3829,12 +3805,12 @@ export default defineMessages({
     id: 'conversionWizardRoleBindingsIntro',
     description: 'Role bindings introduction paragraph',
     defaultMessage:
-      'Role bindings are the mechanism that link subjects (users, groups, service accounts) and roles to a workspace. While workspace access management is the "what", role bindings are the "how".',
+      'A role binding gives a user group a role in a specific workspace. The group is who gets access, the role is what they can do, and the workspace is where it applies. User groups can contain users and service accounts.',
   },
   conversionWizardRoleBindingConnectsTitle: {
     id: 'conversionWizardRoleBindingConnectsTitle',
     description: 'A role binding connects title',
-    defaultMessage: 'A role binding connects:',
+    defaultMessage: 'A role binding connects',
   },
   conversionWizardRoleBindingWho: {
     id: 'conversionWizardRoleBindingWho',
@@ -3844,7 +3820,7 @@ export default defineMessages({
   conversionWizardRoleBindingWhoDesc: {
     id: 'conversionWizardRoleBindingWhoDesc',
     description: 'Role binding Who description',
-    defaultMessage: 'User group',
+    defaultMessage: 'User group (users and service accounts)',
   },
   conversionWizardRoleBindingWhat: {
     id: 'conversionWizardRoleBindingWhat',
@@ -3870,7 +3846,7 @@ export default defineMessages({
     id: 'conversionWizardRoleBindingExample',
     description: 'Role binding example paragraph',
     defaultMessage:
-      'The following example demonstrates how role bindings provide administrative access to Ethan from the engineering team for RHEL systems in the Project Alpha workspace:',
+      'The following example shows how a role binding gives Ethan, a member of the Developers group, administrative access to RHEL systems in the Project Alpha workspace:',
   },
   conversionWizardRoleBindingsLinkText: {
     id: 'conversionWizardRoleBindingsLinkText',
@@ -3884,14 +3860,14 @@ export default defineMessages({
   },
   conversionWizardRemediationPlansTitle: {
     id: 'conversionWizardRemediationPlansTitle',
-    description: 'Legacy remediation plans will be deleted section title',
+    description: 'Legacy remediation plans will be deleted notice title',
     defaultMessage: 'Legacy remediation plans will be deleted',
   },
   conversionWizardRemediationPlansWarning: {
     id: 'conversionWizardRemediationPlansWarning',
     description: 'Remediation plans warning paragraph',
     defaultMessage:
-      'Once you proceed with this conversion, all existing remediation plans across your organization will be deleted. Please ensure your teams have executed or downloaded any active plans before continuing.',
+      'Once you proceed with this conversion, all existing remediation plans across your organization will become permanently inaccessible and will be deleted. Please ensure your teams have executed or downloaded any active plans before continuing.',
   },
   conversionWizardRemediationPlansNew: {
     id: 'conversionWizardRemediationPlansNew',
@@ -4058,7 +4034,7 @@ export default defineMessages({
   conversionWizardConfirmAction1: {
     id: 'conversionWizardConfirmAction1',
     description: 'Confirm conversion action item 1',
-    defaultMessage: 'Create a workspace hierarchy (root, default, and ungrouped assets workspaces)',
+    defaultMessage: 'Create a workspace hierarchy (root, default, and ungrouped hosts workspaces)',
   },
   conversionWizardConfirmAction2: {
     id: 'conversionWizardConfirmAction2',
@@ -4080,10 +4056,15 @@ export default defineMessages({
     description: 'Confirm conversion question',
     defaultMessage: 'Are you sure you wish to move forward with this conversion?',
   },
+  conversionWizardConvertNow: {
+    id: 'conversionWizardConvertNow',
+    description: 'Primary action on the confirm conversion step',
+    defaultMessage: 'Convert now',
+  },
   conversionWizardConfirmCheckbox: {
     id: 'conversionWizardConfirmCheckbox',
     description: 'Confirm conversion checkbox label',
-    defaultMessage: 'Yes, convert to workspace-based access management.',
+    defaultMessage: 'Yes, convert to workspace-based access management',
   },
   conversionWizardCheckboxValidationError: {
     id: 'conversionWizardCheckboxValidationError',
@@ -4166,9 +4147,54 @@ export default defineMessages({
     description: 'Conversion failure detail shown when the request never reached the server',
     defaultMessage: 'A network error occurred. Please check your connection and try again.',
   },
+  onPremPrincipalType: {
+    id: 'onPremPrincipalType',
+    description: 'Column and filter label for the principal type (user or service account) on on-prem installations',
+    defaultMessage: 'Type',
+  },
+  onPremPrincipalGroups: {
+    id: 'onPremPrincipalGroups',
+    description: 'Title of the groups list filtered to one service account on on-prem installations',
+    defaultMessage: 'Groups for {username}',
+  },
+  onPremViewAllGroups: {
+    id: 'onPremViewAllGroups',
+    description: 'Link from the service-account groups list back to all groups on on-prem installations',
+    defaultMessage: 'View all groups',
+  },
+  onPremPrincipalNoGroupsTitle: {
+    id: 'onPremPrincipalNoGroupsTitle',
+    description: 'Empty state title of the groups list filtered to one service account that belongs to no groups, on on-prem installations',
+    defaultMessage: 'This service account belongs to no groups',
+  },
+  onPremPrincipalNoGroupsBody: {
+    id: 'onPremPrincipalNoGroupsBody',
+    description: 'Empty state body of the groups list filtered to one service account that belongs to no groups, on on-prem installations',
+    defaultMessage: 'To add it to a group, select View all groups, open a group, and use its Service accounts tab.',
+  },
+  onPremManageGroupServiceAccounts: {
+    id: 'onPremManageGroupServiceAccounts',
+    description: 'Row action in the groups list filtered to one service account that opens the group Service accounts tab, on on-prem installations',
+    defaultMessage: 'Manage service accounts',
+  },
   conversionWizardFailedDetailGeneric: {
     id: 'conversionWizardFailedDetailGeneric',
     description: 'Conversion failure detail shown for any other error response',
     defaultMessage: 'An error occurred while converting to workspace-based access management. Please try again.',
+  },
+  userExportBannerTitle: {
+    id: 'userExportBannerTitle',
+    description: 'Title for the temporary user export banner on Users pages',
+    defaultMessage: 'Need to export your user list?',
+  },
+  userExportBannerBody: {
+    id: 'userExportBannerBody',
+    description: 'Body text for the temporary user export banner with link to legacy user list',
+    defaultMessage: '{link} to download it. Export is planned for this page in early 2027, before the legacy page retires.',
+  },
+  userExportBannerLink: {
+    id: 'userExportBannerLink',
+    description: 'Link text for the legacy user list in the user export banner',
+    defaultMessage: 'Open the legacy user list',
   },
 });

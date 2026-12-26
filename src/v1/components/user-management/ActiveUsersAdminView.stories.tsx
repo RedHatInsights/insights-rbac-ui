@@ -22,7 +22,7 @@ This component is used to provide users with information about user management a
 - Displays internationalized user description message
 - Provides customizable link text and description
 - Opens user management in a new tab with proper security attributes
-- Supports different Red Hat domain prefixes (prod vs staging)
+- Automatically resolves the environment-specific Red Hat domain via \`useLegacyUserListUrl\`
 - Includes external link icon for visual indication
         `,
       },
@@ -39,7 +39,6 @@ This component is used to provide users with information about user management a
     ),
   ],
   args: {
-    prefix: '',
     linkTitle: 'Red Hat User Management page',
     linkDescription: '',
     // Default decorator values
@@ -47,14 +46,6 @@ This component is used to provide users with information about user management a
   },
   argTypes: {
     // Component-specific props
-    prefix: {
-      description: 'Domain prefix for the Red Hat URL (empty for production, "access." for staging)',
-      control: 'text',
-      table: {
-        type: { summary: 'string' },
-        defaultValue: { summary: '""' },
-      },
-    },
     linkTitle: {
       description: 'Text content for the clickable link',
       control: 'text',
@@ -80,22 +71,11 @@ export default meta;
 type Story = StoryObj<AdminViewStoryArgs>;
 
 /**
- * Default production environment configuration
+ * Default configuration — the URL is resolved automatically from the
+ * platform environment (production, staging, etc.).
  */
-export const Production: Story = {
+export const Default: Story = {
   args: {
-    prefix: '',
-    linkTitle: 'Red Hat User Management page',
-    linkDescription: '',
-  },
-};
-
-/**
- * Staging environment configuration with access prefix
- */
-export const Staging: Story = {
-  args: {
-    prefix: 'access.',
     linkTitle: 'Red Hat User Management page',
     linkDescription: '',
   },
@@ -106,7 +86,6 @@ export const Staging: Story = {
  */
 export const CustomLinkTitle: Story = {
   args: {
-    prefix: '',
     linkTitle: 'Red Hat Account Management',
     linkDescription: '',
   },
@@ -117,7 +96,6 @@ export const CustomLinkTitle: Story = {
  */
 export const WithDescription: Story = {
   args: {
-    prefix: '',
     linkTitle: 'user management interface',
     linkDescription: 'For detailed user administration, visit the ',
   },
@@ -128,7 +106,6 @@ export const WithDescription: Story = {
  */
 export const FullyCustomized: Story = {
   args: {
-    prefix: 'access.',
     linkTitle: 'comprehensive user administration portal',
     linkDescription: 'To manage users across your organization, access the ',
   },
@@ -144,43 +121,7 @@ export const UserAccessAdmin: Story = {
     permissions: ['rbac:*:*'],
   },
   args: {
-    prefix: '',
     linkTitle: 'Red Hat User Management page',
     linkDescription: '',
   },
-};
-
-/**
- * Demonstration of different environment configurations
- */
-export const EnvironmentComparison: Story = {
-  render: () => (
-    <div>
-      <h3>Environment Configurations:</h3>
-      <div style={{ marginBottom: '24px' }}>
-        <h4 style={{ marginBottom: '8px', color: 'var(--pf-t--global--text--color--regular)' }}>Production:</h4>
-        <ActiveUsersAdminView prefix="" />
-        <div style={{ fontSize: '12px', color: 'var(--pf-t--global--text--color--subtle)', marginTop: '4px' }}>
-          → Links to: https://www.redhat.com/wapps/ugc/protected/usermgt/userList.html
-        </div>
-      </div>
-
-      <div style={{ marginBottom: '24px' }}>
-        <h4 style={{ marginBottom: '8px', color: 'var(--pf-t--global--text--color--regular)' }}>Staging:</h4>
-        <ActiveUsersAdminView prefix="access." />
-        <div style={{ fontSize: '12px', color: 'var(--pf-t--global--text--color--subtle)', marginTop: '4px' }}>
-          → Links to: https://www.access.redhat.com/wapps/ugc/protected/usermgt/userList.html
-        </div>
-      </div>
-
-      <div>
-        <h4 style={{ marginBottom: '8px', color: 'var(--pf-t--global--text--color--regular)' }}>With Custom Description:</h4>
-        <ActiveUsersAdminView
-          prefix=""
-          linkDescription="For advanced user management capabilities, navigate to the "
-          linkTitle="Red Hat User Management Console"
-        />
-      </div>
-    </div>
-  ),
 };

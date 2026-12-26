@@ -396,6 +396,31 @@ TEST_PREFIX_V1=jdoe npm run e2e:v1:readonly
 3. **Test** (`e2e:v1:test`) — Runs the Playwright specs
 4. **Cleanup** (`e2e:v1:cleanup`) — Deletes all data matching `TEST_PREFIX_V1`
 
+### ⚠️ Write Tiers
+
+Two tiers mutate real state on stage. How much ceremony each needs depends entirely on
+**what** it mutates, not on the fact that it writes.
+
+| Tier                                                              | Runs with the suite?                | Reversible?                                                         |
+| ----------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
+| Account API writes — support-cases permission, user email (F8/F9) | **Yes** — `v1-support-cases-write`  | Yes. Plain field updates on a dedicated account; repeatable forever. |
+| Conversion opt-in submission (RHCLOUD-52135)                      | No — _not yet implemented_          | **No.** Converting burns the standing test org.                     |
+
+The account API tier runs routinely because its target, `mutationTargetUser` in
+`e2e/fixtures/seed-v1.json`, is an account that exists for no other purpose: nothing logs in
+as it, no other spec asserts on it, and it holds no credentials in the Vault blob or any
+`.env` file. That last point is the durable safeguard — a user with no stored password
+cannot quietly be adopted as a login persona later.
+
+It is a separate project only to pin `retries: 0` (a retry would re-run a write against
+half-restored state and rebase the "original" value onto a mutated one) and a longer
+timeout for polling an eventually-consistent API.
+
+Note that no E2E runs on a PR automatically — the whole suite is gated on a human commenting
+`/run-heavy-tests` on `insights-rbac-ui-full-test-run.yaml`. The read-only counterparts of
+both tiers abort the write endpoints at the route layer, so a stray click in a normal run
+cannot mutate anything. See `e2e/TEST_INDEX.md` for the rules any new write test must follow.
+
 ### CI Pipeline
 
 ```bash

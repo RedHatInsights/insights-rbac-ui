@@ -10,6 +10,7 @@ import WizardButtons from '../../../../shared/components/wizard/WizardButtons';
 import { getModalContainer } from '../../../../shared/helpers/modal-container';
 import { pf4Components } from '../../../../shared/forms/pf4Components';
 import { type WorkspacesWorkspace } from '../../../data/queries/workspaces';
+import { workspaceNameCharacterValidator } from '../workspaceNameValidator';
 import { SelectParentWorkspace } from './components/SelectParentWorkspace';
 import { SetDetails } from './components/SetDetails';
 import { SetEarMark } from './components/SetEarMark';
@@ -114,6 +115,9 @@ export const schemaBuilder = (
                     type: validatorTypes.MAX_LENGTH,
                     threshold: 150,
                   },
+                  // RHCLOUD-48846: without this the API rejects the name at submit with a
+                  // generic 400, after the user has completed every step of the wizard.
+                  workspaceNameCharacterValidator(intl),
                   (value: string) => {
                     if (!value) return undefined;
                     const isDuplicate = existingWorkspaceNames.some((name) => name.toLowerCase() === value.toLowerCase());

@@ -17,7 +17,11 @@ describe('IntroductionStep', () => {
     expect(screen.getByRole('heading', { name: 'During conversion a workspace hierarchy will be created' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How permissions change' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'How role bindings work' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Legacy remediation plans will be deleted' })).toBeInTheDocument();
+    // RHCLOUD-53956: now a warning notice at the top of the step, not a section at the bottom.
+    // PatternFly prefixes an alert's title ("Warning alert: ..."), hence the regex.
+    const remediationTitle = screen.getByRole('heading', { name: /Legacy remediation plans will be deleted/ });
+    expect(remediationTitle).toBeInTheDocument();
+    expect(remediationTitle.closest('.pf-v6-c-alert')).not.toBeNull();
   });
 
   it('renders workspace hierarchy description list items', () => {
@@ -27,7 +31,7 @@ describe('IntroductionStep', () => {
     expect(screen.getByText('Created at the top level for organization access')).toBeInTheDocument();
 
     expect(screen.getByText('Default workspace')).toBeInTheDocument();
-    expect(screen.getByText('Created under Root, existing workspaces move here as sub workspaces')).toBeInTheDocument();
+    expect(screen.getByText('Created under Root, existing workspaces move here as subworkspaces')).toBeInTheDocument();
 
     expect(screen.getByText('Existing workspaces')).toBeInTheDocument();
     expect(screen.getByText('Moved under the default workspace. Configured permissions are preserved.')).toBeInTheDocument();
@@ -39,11 +43,11 @@ describe('IntroductionStep', () => {
   it('renders permissions change description list items', () => {
     renderWithIntl(<IntroductionStep />);
 
-    expect(screen.getByText('Default Admin access')).toBeInTheDocument();
+    expect(screen.getByText('Default Admin Access')).toBeInTheDocument();
     expect(screen.getByText('Scoped to root workspace (all workspaces)')).toBeInTheDocument();
 
     expect(screen.getByText('Default Access')).toBeInTheDocument();
-    expect(screen.getByText('Scoped to default workspace and sub workspaces only')).toBeInTheDocument();
+    expect(screen.getByText('Scoped to default workspace and subworkspaces only')).toBeInTheDocument();
 
     expect(screen.getByText('Custom groups')).toBeInTheDocument();
     expect(screen.getByText('Preserved with all memberships intact')).toBeInTheDocument();
@@ -52,10 +56,10 @@ describe('IntroductionStep', () => {
   it('renders role bindings description list items', () => {
     renderWithIntl(<IntroductionStep />);
 
-    expect(screen.getByText('A role binding connects:')).toBeInTheDocument();
+    expect(screen.getByText('A role binding connects')).toBeInTheDocument();
 
     expect(screen.getByText('Who')).toBeInTheDocument();
-    expect(screen.getByText('User group')).toBeInTheDocument();
+    expect(screen.getByText('User group (users and service accounts)')).toBeInTheDocument();
 
     expect(screen.getByText('What')).toBeInTheDocument();
     expect(screen.getByText('Role (permissions)')).toBeInTheDocument();

@@ -86,7 +86,6 @@ const AddRoleWizard: React.FunctionComponent<AddRoleWizardProps> = ({ pagination
   }, [intl, enableWorkspacesNameChange]);
 
   const rolesPath = paths['access-management-roles'].link();
-  const userGroupsPath = paths['user-groups'].link();
 
   const onClose = () =>
     navigate({
@@ -204,9 +203,6 @@ const AddRoleWizard: React.FunctionComponent<AddRoleWizardProps> = ({ pagination
                     onCreateAnother={() => {
                       setHideForm(false);
                       setWizardSuccess(false);
-                    }}
-                    onAddToGroup={() => {
-                      navigate(userGroupsPath);
                     }}
                   />
                 ),

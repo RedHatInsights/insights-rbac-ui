@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { clearAndType } from '../../../../test-utils/interactionHelpers';
 import { TEST_TIMEOUTS } from '../../../../test-utils/testUtils';
 import { CreateWorkspaceWizard } from './CreateWorkspaceWizard';
@@ -8,6 +8,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { Button } from '@patternfly/react-core/dist/dynamic/components/Button';
 import { workspacesHandlers, workspacesLoadingHandlers } from '../../../data/mocks/workspaces.handlers';
 import { DEFAULT_WORKSPACES, WS_PRODUCTION } from '../../../data/mocks/seed';
+import messages from '../../../../Messages';
 
 const WizardWrapper = ({ storyArgs }: { storyArgs: React.ComponentProps<typeof CreateWorkspaceWizard> }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -347,6 +348,62 @@ export const FormValidation: Story = {
       const wizard = await findWizardDialog();
       const nextButton = await wizard.findByRole('button', { name: /next/i });
       await expect(nextButton).toBeDisabled();
+    });
+  },
+};
+
+export const WorkspaceNameCharacterValidation: Story = {
+  args: {
+    afterSubmit: fn(),
+    onCancel: fn(),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'RHCLOUD-48846. The API rejects names containing anything but letters, numbers, spaces, hyphens and underscores. Without an inline check the wizard let the name through every step and failed at submit with a generic 400. Verifies the error appears immediately and blocks advancement, then clears once the name is valid.',
+      },
+    },
+    featureFlags: {
+      'platform.rbac.workspaces-billing-features': false,
+      'platform.rbac.workspace-hierarchy': true,
+      'platform.rbac.workspaces': true,
+    },
+    msw: {
+      handlers: [...workspacesHandlers(DEFAULT_WORKSPACES)],
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+
+    await step('An invalid name shows the error inline and blocks Next', async () => {
+      await openWizardDialog(user, canvas);
+      const wizard = await findWizardDialog();
+
+      await clearAndType(user, () => wizard.getByRole('textbox', { name: /workspace name/i }), 'test.names-and*special_characters');
+      // data-driven-forms only renders an error once the field is touched, so blur first.
+      await user.tab();
+
+      await expect(wizard.findByText(messages.workspaceNameInvalidCharacters.defaultMessage)).resolves.toBeInTheDocument();
+      await waitFor(async () => {
+        await expect(await wizard.findByRole('button', { name: /next/i })).toBeDisabled();
+      });
+    });
+
+    await step('A valid name clears the error and re-enables Next', async () => {
+      const wizard = await findWizardDialog();
+
+      // Spaces are valid — the API accepts them, so the UI must too.
+      await clearAndType(user, () => wizard.getByRole('textbox', { name: /workspace name/i }), 'My New Workspace');
+      await user.tab();
+
+      await waitFor(() => {
+        expect(wizard.queryByText(messages.workspaceNameInvalidCharacters.defaultMessage)).not.toBeInTheDocument();
+      });
+      await waitFor(async () => {
+        await expect(await wizard.findByRole('button', { name: /next/i })).toBeEnabled();
+      });
     });
   },
 };

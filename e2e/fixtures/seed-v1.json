@@ -4,6 +4,11 @@
   "seededUsers": [
     { "username": "iqe_rbac_v1_normal" }
   ],
+  "mutationTargetUser": {
+    "username": "iqe_rbac_v1_mutable_normal",
+    "email": "platform-experience-ui+normalmutableuser-stage@redhat.com",
+    "note": "Tier B write tests ONLY (RHCLOUD-53297 F8/F9). Exists to have its portal_manage_cases permission and email address mutated and restored. Deliberately has NO credentials in the Konflux Vault blob and NO .env file - that absence is what stops it being adopted as a login persona later, which is how iqe_rbac_v1_normal ended up triple-booked as login identity, seed subject and group member. Must stay ACTIVE (an inactive user's support-cases toggle renders disabled) and must NOT be added to any group's user_list or to seededUsers. Password is held in a password manager, not with this suite."
+  },
   "roles": [
     {
       "name": "Seeded Role",

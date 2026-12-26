@@ -136,7 +136,10 @@ function useBulkWorkspaceCheck<R extends RbacWorkspaceRelation>(workspaceId: str
 
 /**
  * Per-role write check. Sends one /checkselfbulk item per role ID against
- * the role resource directly. Canned roles return false from the backend
+ * the role resource directly. Uses the `write` relation (not
+ * `rbac_roles_write`) because the Kessel schema defines individual role
+ * permissions as `read`/`write` due to a circular-reference constraint
+ * (see rbac-config rbac.ksl). Canned roles return false from the backend
  * without any frontend org_id guard needed.
  */
 function useBulkRoleCheck(roleIds: string[]): { writableIds: Set<string>; isLoading: boolean } {
@@ -148,7 +151,7 @@ function useBulkRoleCheck(roleIds: string[]): { writableIds: Set<string>; isLoad
       id,
       type: 'role' as const,
       reporter: RBAC_REPORTER,
-      relation: 'rbac_roles_write',
+      relation: 'write',
     })) as unknown as NotEmptyArray<SelfAccessCheckResourceWithRelation>;
   }, [roleIds, hasIds]);
 

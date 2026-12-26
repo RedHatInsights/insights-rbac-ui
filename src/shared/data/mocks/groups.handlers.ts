@@ -14,6 +14,8 @@ export interface GroupsHandlerOptions {
   onUpdate?: (...args: unknown[]) => void;
   onDelete?: (...args: unknown[]) => void;
   groupsForUsername?: (username: string) => Group[] | null;
+  /** On-prem Mini `?service_account=`: groups that contain that service-account principal */
+  groupsForServiceAccount?: (username: string) => Group[];
   putReturnsError?: number;
   onAddServiceAccounts?: (...args: unknown[]) => void;
   postServiceAccountsReturnsError?: number;
@@ -67,6 +69,13 @@ export function createGroupsHandlers(groups: MockCollection<Group>, options: Gro
       if (customGroups !== null) {
         return HttpResponse.json(paginate(customGroups, offset, limit));
       }
+    }
+
+    const serviceAccount = url.searchParams.get('service_account');
+    if (serviceAccount && options.groupsForServiceAccount) {
+      const scoped = new Set(options.groupsForServiceAccount(serviceAccount.toLowerCase()).map((g) => g.uuid));
+      // Like Mini, a scoped list excludes the default groups.
+      filtered = filtered.filter((g) => scoped.has(g.uuid) && !g.platform_default && !g.admin_default);
     }
 
     if (systemFilter === 'true') {

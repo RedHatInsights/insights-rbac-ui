@@ -18,10 +18,10 @@ import type { Environment } from '@redhat-cloud-services/hcc-storybook-hub';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import NotificationsProvider from '@redhat-cloud-services/frontend-components-notifications/NotificationsProvider';
 import { useAddNotification } from '@redhat-cloud-services/frontend-components-notifications/hooks';
+import { useChromeLocale } from '@redhat-cloud-services/frontend-components/useChromeLocale';
 import { type Mock, sb } from 'storybook/test';
 import { IntlMessagesProvider } from '../src/shared/i18n';
 import { messageCatalogs } from '../src/shared/i18n/messageCatalogs';
-import { useChromeLocale } from '../src/shared/hooks/useChromeLocale';
 import messageDescriptors from '../src/Messages';
 import { pseudoLocalize } from './pseudo';
 import { ServiceProvider, createBrowserServices } from '../src/shared/services';
@@ -29,7 +29,7 @@ import type { AddNotificationFn } from '../src/shared/entry/browser';
 import { ApiErrorProvider } from '../src/shared/contexts/ApiErrorContext';
 
 sb.mock(import('../src/shared/i18n/messageCatalogs.ts'));
-sb.mock(import('../src/shared/hooks/useChromeLocale.ts'));
+sb.mock(import('@redhat-cloud-services/frontend-components/useChromeLocale'));
 
 // COVERAGE NOTE (PR review): the Jawa pseudo-locale and the missing-translation
 // markers below cover ONLY descriptors declared in src/Messages.js (enDefaults).
