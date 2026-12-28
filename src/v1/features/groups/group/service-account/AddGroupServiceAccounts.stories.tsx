@@ -4,6 +4,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import AddGroupServiceAccounts from './AddGroupServiceAccounts';
+import { waitForNotification } from '../../../../../test-utils/interactionHelpers';
 import { groupsHandlers } from '../../../../../shared/data/mocks/groups.handlers';
 import { serviceAccountsHandlers } from '../../../../../shared/data/mocks/serviceAccounts.handlers';
 import { groupMembersHandlers } from '../../../../../shared/data/mocks/groupMembers.handlers';
@@ -128,6 +129,10 @@ export const CancelClosesModal: Story = {
       await waitFor(async () => {
         await expect(postMethodSpy).toHaveBeenCalled();
       });
+    });
+
+    await step('Verify the cancellation notification', async () => {
+      await waitForNotification(/adding service accounts to group was canceled by the user/i);
     });
   },
 };
