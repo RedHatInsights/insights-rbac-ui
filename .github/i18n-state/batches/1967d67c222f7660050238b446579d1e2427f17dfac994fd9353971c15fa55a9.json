@@ -308,7 +308,8 @@
         "roleWilBeRemovedWithPermissions",
         "totalAccountAvailability",
         "workspaceNamingGuidelines"
-      ]
+      ],
+      "pullRequestSupersededReviewerCommits": true
     },
     "ja": {
       "phase": "pr-created",
