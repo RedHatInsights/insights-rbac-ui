@@ -141,9 +141,9 @@ export const CancelDisabledWhileAdding: Story = {
   parameters: {
     msw: {
       handlers: [
-        ...groupsHandlers([platformDefaultGroup], { networkDelay: 1500 }),
+        ...groupsHandlers([platformDefaultGroup]),
         ...serviceAccountsHandlers(storyServiceAccounts),
-        ...groupMembersHandlers({}, {}),
+        ...groupMembersHandlers({}, {}, { networkDelay: 1500 }),
       ],
     },
   },
