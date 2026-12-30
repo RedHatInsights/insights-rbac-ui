@@ -67,6 +67,10 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
   const addServiceAccountsMutation = useAddServiceAccountsToGroupMutation();
 
   const onCancel = () => {
+    // The request can't be taken back once it is sent
+    if (addServiceAccountsMutation.isPending) {
+      return;
+    }
     addNotification({
       variant: 'warning',
       title: intl.formatMessage(messages.addingGroupServiceAccountsCancelled),
@@ -126,7 +130,7 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
           <Button key="confirm" ouiaId="primary-confirm-button" isDisabled={selectedIds.length === 0} variant="primary" onClick={onSubmit}>
             {intl.formatMessage(messages.addToGroup)}
           </Button>,
-          <Button ouiaId="secondary-cancel-button" key="cancel" variant="link" onClick={onCancel}>
+          <Button ouiaId="secondary-cancel-button" key="cancel" variant="link" isDisabled={addServiceAccountsMutation.isPending} onClick={onCancel}>
             {intl.formatMessage(messages.cancel)}
           </Button>,
         ]}
