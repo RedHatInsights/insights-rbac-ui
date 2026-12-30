@@ -275,6 +275,10 @@
     "defaultMessage": "Adding roles to group",
     "description": "Adding group roles notification title"
   },
+  "addingGroupServiceAccountsCancelled": {
+    "defaultMessage": "Adding service accounts to group was canceled by the user.",
+    "description": "Adding group service accounts cancelled notification description"
+  },
   "addingGroupTitle": {
     "defaultMessage": "Adding group",
     "description": "Adding group notification title"

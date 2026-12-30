@@ -4,6 +4,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import AddGroupServiceAccounts from './AddGroupServiceAccounts';
+import { waitForNotification } from '../../../../../test-utils/interactionHelpers';
 import { groupsHandlers } from '../../../../../shared/data/mocks/groups.handlers';
 import { serviceAccountsHandlers } from '../../../../../shared/data/mocks/serviceAccounts.handlers';
 import { groupMembersHandlers } from '../../../../../shared/data/mocks/groupMembers.handlers';
@@ -128,6 +129,48 @@ export const CancelClosesModal: Story = {
       await waitFor(async () => {
         await expect(postMethodSpy).toHaveBeenCalled();
       });
+    });
+
+    await step('Verify the cancellation notification', async () => {
+      await waitForNotification(/adding service accounts to group was canceled by the user/i);
+    });
+  },
+};
+
+export const CancelDisabledWhileAdding: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        ...groupsHandlers([platformDefaultGroup]),
+        ...serviceAccountsHandlers(storyServiceAccounts),
+        ...groupMembersHandlers({}, {}, { networkDelay: 1500 }),
+      ],
+    },
+  },
+  play: async ({ step }) => {
+    const modal = await screen.findByRole('dialog');
+    const modalContent = within(modal);
+
+    await step('Submit a service account', async () => {
+      await modalContent.findByText(storyServiceAccounts[0].name);
+      const table = await modalContent.findByRole('grid');
+      await userEvent.click(within(table).getAllByRole('checkbox')[1]);
+
+      const addToGroupButton = await modalContent.findByRole('button', { name: /add to group/i });
+      await waitFor(() => expect(addToGroupButton).toBeEnabled());
+      await userEvent.click(addToGroupButton);
+    });
+
+    await step('Verify the modal cannot be cancelled during the request', async () => {
+      const cancelButton = await modalContent.findByRole('button', { name: /cancel/i });
+      await waitFor(() => expect(cancelButton).toBeDisabled());
+      await userEvent.click(await modalContent.findByRole('button', { name: /close/i }));
+      await expect(postMethodSpy).not.toHaveBeenCalled();
+    });
+
+    await step('Verify the modal closes once the request is done', async () => {
+      await waitFor(() => expect(postMethodSpy).toHaveBeenCalledTimes(1), { timeout: 5000 });
+      await expect(screen.queryByText(/adding service accounts to group was canceled by the user/i)).not.toBeInTheDocument();
     });
   },
 };

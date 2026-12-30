@@ -1883,6 +1883,11 @@ export default defineMessages({
     description: 'Adding group roles cancelled notification description',
     defaultMessage: 'Adding roles to group was canceled by the user.',
   },
+  addingGroupServiceAccountsCancelled: {
+    id: 'addingGroupServiceAccountsCancelled',
+    description: 'Adding group service accounts cancelled notification description',
+    defaultMessage: 'Adding service accounts to group was canceled by the user.',
+  },
   addRoleToGroup: {
     id: 'addRoleToGroup',
     description: 'Add role to group label',

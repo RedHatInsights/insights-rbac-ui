@@ -8,6 +8,7 @@ import { Content } from '@patternfly/react-core/dist/dynamic/components/Content'
 import React, { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useParams } from 'react-router-dom';
+import { useAddNotification } from '@redhat-cloud-services/frontend-components-notifications/hooks';
 
 import type { ServiceAccount } from '../../add-group/components/stepServiceAccounts/ServiceAccountsList';
 import { useAddServiceAccountsToGroupMutation, useGroupQuery, useGroupsQuery } from '../../../../../shared/data/queries/groups';
@@ -43,6 +44,7 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
   groupName: name,
 }) => {
   const intl = useIntl();
+  const addNotification = useAddNotification();
   const { onPremServiceAccounts } = useAppServices();
   const { groupId: uuid } = useParams();
   const [selectedAccounts, setSelectedAccounts] = useState<ServiceAccount[]>([]);
@@ -65,6 +67,15 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
   const addServiceAccountsMutation = useAddServiceAccountsToGroupMutation();
 
   const onCancel = () => {
+    // The request can't be taken back once it is sent
+    if (addServiceAccountsMutation.isPending) {
+      return;
+    }
+    addNotification({
+      variant: 'warning',
+      title: intl.formatMessage(messages.addingGroupServiceAccountsCancelled),
+      description: 'Adding service accounts to group has been cancelled.',
+    });
     postMethod();
   };
 
@@ -119,7 +130,7 @@ const AddGroupServiceAccounts: React.FunctionComponent<AddGroupServiceAccountsPr
           <Button key="confirm" ouiaId="primary-confirm-button" isDisabled={selectedIds.length === 0} variant="primary" onClick={onSubmit}>
             {intl.formatMessage(messages.addToGroup)}
           </Button>,
-          <Button ouiaId="secondary-cancel-button" key="cancel" variant="link" onClick={onCancel}>
+          <Button ouiaId="secondary-cancel-button" key="cancel" variant="link" isDisabled={addServiceAccountsMutation.isPending} onClick={onCancel}>
             {intl.formatMessage(messages.cancel)}
           </Button>,
         ]}
